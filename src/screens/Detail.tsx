@@ -42,7 +42,7 @@ export function Detail({ m }: { m: Massage }) {
     <main className="screen no-tabs">
       <div className="stack" style={{ gap: 18 }}>
         <div className="hero">
-          <Stage kind={m.figure} gender={audience === 'lui' ? 'lui' : 'elle'} cam={widen(hs.cam, VIEWBOX[m.figure])} zones={hs.zones} strokes={hs.strokes} t={t} inset={0.1} label={`Aperçu animé : ${hs.title}`} className="hero-stage" />
+          <Stage kind={m.figure} gender={audience === 'lui' ? 'lui' : 'elle'} cam={widen(hs.cam, VIEWBOX[m.figure])} zones={hs.zones} strokes={hs.strokes} hands={hs.hands} t={t} inset={0.1} label={`Aperçu animé : ${hs.title}`} className="hero-stage" />
           <div className="hero-bar">
             <button type="button" className="icon-btn glass" aria-label="Retour" onClick={() => goBack('/massages')}>
               <Icon name="back" />

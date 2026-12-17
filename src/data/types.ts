@@ -46,9 +46,9 @@ export interface Zone {
 
 /**
  * Geste animé :
- * - glide : le point de contact suit le tracé `d`, en boucle ;
+ * - glide : la main suit le tracé `d`, en boucle ;
  * - circle : petits cercles de rayon `r` autour de (x, y) ;
- * - knead : pétrissage, deux appuis qui se rapprochent et s'écartent ;
+ * - knead : pétrissage, la main saisit puis relâche ;
  * - press : pression tenue puis relâchée ;
  * - tap : percussions rapides ;
  * - vibrate : vibration sur place ;
@@ -63,7 +63,7 @@ export interface Step {
   title: string;
   seconds: number;
   technique: TechniqueId;
-  /** Ce qui touche la peau : paumes, pouces, bout des doigts… */
+  /** Ce qui touche la peau : paumes, pouces, bout des doigts… Choisit le geste de la main animée (voir player/Hand.tsx). */
   hands: string;
   /** 1 légère, 2 moyenne, 3 appuyée. */
   pressure: 1 | 2 | 3;

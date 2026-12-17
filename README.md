@@ -17,8 +17,9 @@ npm run build      # version de production dans dist/
 ## Organisation
 
 - `src/data/` : catégories, précautions, sources et les 12 massages (étapes, caméras, gestes).
-- `src/figures/` : silhouettes vectorielles (dos, visage, plantes des pieds, bébé).
-- `src/player/` : scène animée, roue graduée et horloge du lecteur.
+- `src/figures/` : corps rendus en 3D (dos, visage, plantes des pieds, bébé) et recalage des coordonnées saisies.
+- `public/figures`, `public/hands` : images des corps et des gestes de la main, produites par `tools/render` (voir son README).
+- `src/player/` : scène animée (dont la main qui exécute les gestes), roue graduée et horloge du lecteur.
 - `src/screens/` : présentation, accueil (carte du corps), catalogue, fiche, lecteur, favoris, réglages, sécurité.
 
 ## Mise en ligne

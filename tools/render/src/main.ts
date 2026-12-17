@@ -1,0 +1,347 @@
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { HumanAvatar, loadHumanPackage } from './hf/runtime';
+
+/*
+ * Banc de rendu : produit des images haute définition des silhouettes (fond transparent)
+ * et la position projetée des repères anatomiques, dans le repère 200 unités de l'application.
+ */
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.localClippingEnabled = true;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setClearColor(0x000000, 0);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const hemi = new THREE.HemisphereLight(0xfff4ea, 0x3a2c24, 0.7);
+scene.add(hemi);
+const key = new THREE.DirectionalLight(0xfff0e0, 2.8);
+const fill = new THREE.DirectionalLight(0xe8eeff, 0.7);
+const rim = new THREE.DirectionalLight(0xffffff, 1.2);
+scene.add(key, fill, rim, key.target, fill.target, rim.target);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -1.2; key.shadow.camera.right = 1.2; key.shadow.camera.top = 2.2; key.shadow.camera.bottom = -0.2;
+key.shadow.camera.near = 0.1; key.shadow.camera.far = 20;
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.012; key.shadow.radius = 6;
+
+let pkgP: ReturnType<typeof loadHumanPackage> | null = null;
+const getPkg = () => (pkgP ??= loadHumanPackage('/human'));
+
+type View = 'back' | 'face' | 'soles' | 'baby' | 'hand';
+type Who = 'elle' | 'lui' | 'bebe';
+interface Opts {
+  gender: Who;
+  view: View;
+  px: number; // largeur de l'image en pixels
+  clothes?: boolean;
+  hand?: string; // geste de la main (vue « hand »)
+  debug?: boolean;
+}
+
+const avatars = new Map<string, HumanAvatar>();
+
+async function getAvatar(gender: Who) {
+  let a = avatars.get(gender);
+  if (a) return a;
+  const full = await getPkg();
+  let pkg = full;
+  if (gender === 'bebe') {
+    // Bébé d'un an : forme calculée à partir des cibles « baby » de MakeHuman (voir mh/), sans les morphes adultes.
+    const buf = await (await fetch('/human/baby.bin')).arrayBuffer();
+    pkg = { ...full, base: new Float32Array(buf), morphs: new Map([...full.morphs].filter(([k]) => !k.startsWith('macro/'))) };
+  }
+  a = new HumanAvatar(pkg);
+  const elle = gender !== 'lui';
+  const bebe = gender === 'bebe';
+  await a.setConfig({
+    gender: elle ? 0.02 : 0.98,
+    age: 0.12,
+    muscle: elle ? 0.55 : 0.62,
+    weight: 0.45,
+    height: 0.5,
+    proportions: 0.7,
+    cupSize: 0.45,
+    firmness: 0.6,
+    african: 0.1,
+    asian: 0.1,
+    caucasian: 0.8,
+    skin: elle ? 'young_caucasian_female2' : 'young_caucasian_male',
+    skinTint: elle ? '#f2d6c0' : '#f3dcc8',
+    hair: bebe ? null : elle ? 'rehmanpolanski_hair_bun_brown' : 'short02',
+    hairColor: elle ? '#3a2418' : '#2a1d16',
+    eyebrowColor: bebe ? '#b8977a' : '#3a2418',
+    clothes: ['female_sportsuit01'],
+  });
+  avatars.set(gender, a);
+  return a;
+}
+
+const bone = (a: HumanAvatar, name: string) => a.bones.find((b) => b.name === `mixamorig:${name}`)!;
+
+/** Pose détendue : bras légèrement écartés du corps, mains à plat. */
+function pose(a: HumanAvatar, view: View) {
+  for (const b of a.bones) b.userData.rest ??= b.quaternion.clone();
+  for (const b of a.bones) b.quaternion.copy(b.userData.rest);
+  const rot = (name: string, x: number, y: number, z: number) => {
+    const b = bone(a, name);
+    b.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z)));
+  };
+  // Valeurs réglées à l'œil sur les rendus de contrôle.
+  (window as any).__pose?.(rot, view, (window as any).__handPose);
+  a.group.updateMatrixWorld(true);
+}
+
+function setClip(a: HumanAvatar, gender: Who, view: View) {
+  // Vêtement de sport découpé en brassière (elle) et en short (les deux).
+  const y = (n: string) => bone(a, n).getWorldPosition(new THREE.Vector3()).y;
+  const hips = y('Hips');
+  const knee = y('LeftLeg');
+  const chest = y('Spine2');
+  const k = (bone(a, 'Head').getWorldPosition(new THREE.Vector3()).y + 0.12) / 1.7;
+  const bebe = gender === 'bebe';
+  const shortTop = hips + (bebe ? 0.09 : 0.07) * k;
+  const shortBottom = hips - (hips - knee) * (bebe ? 0.3 : 0.42);
+  const garments: THREE.SkinnedMesh[] = [];
+  a.group.traverse((o) => {
+    if (o instanceof THREE.SkinnedMesh && o.name.startsWith('clothes-') && !o.name.endsWith('-top')) garments.push(o);
+  });
+  garments.forEach((o) => {
+    const m = o.material as THREE.MeshStandardMaterial;
+    m.color.set(gender === 'bebe' ? 0xf4efe8 : gender === 'elle' ? 0x5e3a2b : 0x34363c);
+    m.map = null;
+    m.roughness = 0.85;
+    m.polygonOffset = true;
+    m.polygonOffsetFactor = -4;
+    m.polygonOffsetUnits = -8;
+    m.needsUpdate = true;
+    // Le short est un premier exemplaire ; la brassière, une copie découpée plus haut.
+    m.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), shortTop), new THREE.Plane(new THREE.Vector3(0, 1, 0), -shortBottom)];
+    const old = o.parent?.getObjectByName(`${o.name}-top`);
+    if (old) old.parent!.remove(old);
+    if (view === 'face') {
+      const top = new THREE.SkinnedMesh(o.geometry, m.clone());
+      top.name = `${o.name}-top`;
+      top.bind(o.skeleton, o.bindMatrix);
+      top.frustumCulled = false;
+      const t = chest + 0.5;
+      const b = shortTop;
+      const w = 0.4;
+      (top.material as THREE.MeshStandardMaterial).color.set(0xefe6dc);
+      (top.material as THREE.MeshStandardMaterial).polygonOffsetFactor = -12;
+      (top.material as THREE.MeshStandardMaterial).polygonOffsetUnits = -80;
+      (top.material as THREE.MeshStandardMaterial).clippingPlanes = [
+        new THREE.Plane(new THREE.Vector3(0, -1, 0), t),
+        new THREE.Plane(new THREE.Vector3(0, 1, 0), -b),
+        new THREE.Plane(new THREE.Vector3(-1, 0, 0), w),
+        new THREE.Plane(new THREE.Vector3(1, 0, 0), w),
+      ];
+      o.parent!.add(top);
+    }
+  });
+  // Calotte opaque sous les cheveux : bouche les trous de transparence qui laissaient voir le crâne.
+  const caps: THREE.SkinnedMesh[] = [];
+  a.group.traverse((o) => { if (o instanceof THREE.SkinnedMesh && o.name.startsWith('hair') && !o.name.endsWith('-cap')) caps.push(o); });
+  caps.forEach((o) => {
+    const hm = o.material as THREE.MeshStandardMaterial;
+    hm.alphaTest = 0.02;
+    hm.needsUpdate = true;
+    if (gender !== 'elle') return; // frange posée sur le front : une calotte y créerait des taches
+    o.parent?.getObjectByName(`${o.name}-cap`)?.removeFromParent();
+    const cap = new THREE.SkinnedMesh(o.geometry, new THREE.MeshStandardMaterial({
+      color: gender === 'elle' ? 0x2b1a12 : 0x161413, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 6,
+    }));
+    cap.name = `${o.name}-cap`;
+    cap.bind(o.skeleton, o.bindMatrix);
+    cap.frustumCulled = false;
+    cap.renderOrder = -1;
+    o.parent!.add(cap);
+  });
+  const hipW = Math.abs(bone(a, 'LeftUpLeg').getWorldPosition(new THREE.Vector3()).x) + 0.11 * k;
+  return [shortTop - 0.05 * k, shortBottom, hipW] as const;
+}
+
+/** Repères anatomiques (têtes d'os) projetés dans l'image. */
+const LANDMARKS = [
+  'Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand', 'LeftHandMiddle1', 'LeftHandMiddle3',
+  'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightArm', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase', 'RightHand',
+];
+
+async function render(o: Opts) {
+  const a = await getAvatar(o.gender);
+  scene.clear();
+  scene.add(hemi, key, fill, rim, key.target, fill.target, rim.target);
+  key.target.position.set(0, 0, 0);
+  scene.add(a.group);
+  (window as any).__handPose = o.hand;
+  pose(a, o.view);
+  const shortsRange = setClip(a, o.gender, o.view);
+  const body0 = (a as unknown as { body: THREE.SkinnedMesh }).body;
+  a.group.traverse((m) => {
+    if (m instanceof THREE.SkinnedMesh && !m.name.startsWith('clothes-')) {
+      const mat = m.material as THREE.MeshStandardMaterial;
+      // Vue des plantes : on ne garde que les pieds (sous les chevilles).
+      const sh = shortsRange;
+      mat.clipIntersection = o.view !== 'soles' && m === body0;
+      mat.clippingPlanes =
+        o.view === 'soles'
+          ? [new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.13)]
+          : m === body0 && o.clothes !== false
+            ? [
+                new THREE.Plane(new THREE.Vector3(0, 1, 0), -(sh[0] - 0.012)),
+                new THREE.Plane(new THREE.Vector3(0, -1, 0), sh[1] + (o.gender === "bebe" ? 0.002 : 0.012)),
+                new THREE.Plane(new THREE.Vector3(1, 0, 0), -sh[2]),
+                new THREE.Plane(new THREE.Vector3(-1, 0, 0), -sh[2]),
+              ]
+            : [];
+      mat.needsUpdate = true;
+    }
+  });
+  if (o.view === 'hand') {
+    const body = (a as unknown as { body: THREE.SkinnedMesh }).body;
+    a.group.traverse((m) => { if (m instanceof THREE.Mesh) m.visible = m === body; });
+  } else a.group.traverse((m) => { if (m instanceof THREE.Mesh && !m.name.startsWith('clothes-')) m.visible = true; });
+  if (o.view === 'soles') a.group.traverse((m) => m.name.startsWith('clothes-') && (m.visible = false));
+  else if (o.view !== 'hand') a.group.traverse((m) => m.name.startsWith('clothes-') && (m.visible = o.clothes !== false));
+  const closed = o.view === 'face' || o.view === 'baby' ? 1 : 0;
+  a.setExpression('eyeBlinkLeft', closed);
+  a.setExpression('eyeBlinkRight', closed);
+  a.group.traverse((m) => { if (m instanceof THREE.Mesh) { m.castShadow = !m.name.startsWith('hair') && !m.name.startsWith('eye'); m.receiveShadow = true; } });
+  a.group.updateMatrixWorld(true);
+
+  const box = new THREE.Box3();
+  const body = (a as unknown as { body: THREE.SkinnedMesh }).body;
+  box.setFromObject(body, true);
+
+  let W = 200;
+  let H = 400;
+  const cam = new THREE.OrthographicCamera();
+  let upm = 1; // unités par mètre
+  let origin = new THREE.Vector3();
+  let handCam = false;
+  if (o.view === 'back') {
+    H = 400;
+    const top = box.max.y;
+    upm = 384 / (top - 0.0);
+    // x = 100 au centre, y = 8 au sommet du crâne
+    cam.position.set(0, 0, -10);
+    cam.up.set(0, 1, 0);
+    cam.lookAt(0, 0, 0);
+    origin = new THREE.Vector3(0, top + 8 / upm, 0);
+    key.position.set(1.5, 3, -3); fill.position.set(-2, 1, -2); rim.position.set(0, 2, 3);
+  } else if (o.view === 'face') {
+    H = 220;
+    const top = box.max.y;
+    const arm = bone(a, 'LeftArm').getWorldPosition(new THREE.Vector3()).y;
+    // tête et épaules : sommet du crâne à y = 16, ligne des épaules à y = 196
+    upm = 180 / (top - arm);
+    cam.position.set(0, 0, 10);
+    cam.up.set(0, 1, 0);
+    cam.lookAt(0, 0, 0);
+    origin = new THREE.Vector3(0, top + 16 / upm, 0);
+    key.position.set(-1.5, 2.5, 3); fill.position.set(2, 0.5, 2); rim.position.set(0, 2, -3);
+  } else if (o.view === 'baby') {
+    H = 300;
+    const top = box.max.y;
+    upm = 280 / (top - box.min.y);
+    cam.position.set(0, 0, 10);
+    cam.up.set(0, 1, 0);
+    cam.lookAt(0, 0, 0);
+    origin = new THREE.Vector3(0, top + 10 / upm, 0);
+    key.position.set(-1.5, 2.5, 3); fill.position.set(2, 0.5, 2); rim.position.set(0, 2, -3);
+  } else if (o.view === 'hand') {
+    // Main gauche vue du dos, doigts vers le haut de l'image, poignet à y = 150 ; l'avant-bras est coupé 9 cm avant le poignet.
+    W = 200; H = 200;
+    const P = (n: string) => bone(a, n).getWorldPosition(new THREE.Vector3());
+    const wrist = P('LeftHand');
+    const dir = P('LeftHandMiddle1').sub(wrist).normalize();
+    const across = P('LeftHandIndex1').sub(P('LeftHandPinky1')).normalize();
+    const normal = new THREE.Vector3().crossVectors(across, dir).normalize().multiplyScalar((window as any).__flip ? -1 : 1);
+    upm = 650;
+    const center = wrist.clone().addScaledVector(dir, 50 / upm);
+    cam.position.copy(center).addScaledVector(normal, 5);
+    cam.up.copy(dir);
+    cam.lookAt(center);
+    handCam = true;
+    const cut = wrist.clone().addScaledVector(dir, -0.09);
+    const m = body.material as THREE.MeshStandardMaterial;
+    m.clipIntersection = false;
+    const tipEnd = wrist.clone().addScaledVector(dir, 0.24);
+    const back = center.clone().addScaledVector(normal, -0.075);
+    m.clippingPlanes = [
+      new THREE.Plane(dir.clone(), -dir.dot(cut)),
+      new THREE.Plane(dir.clone().negate(), dir.dot(tipEnd)),
+      new THREE.Plane(normal.clone(), -normal.dot(back)),
+      new THREE.Plane(across.clone(), -across.dot(center) + 0.13),
+      new THREE.Plane(across.clone().negate(), across.dot(center) + 0.13),
+    ];
+    m.needsUpdate = true;
+    const k0 = cam.position.clone().addScaledVector(normal, 1).addScaledVector(dir, 2).addScaledVector(across, -1.5);
+    key.position.copy(k0); key.target.position.copy(center);
+    fill.position.copy(center).addScaledVector(normal, 2).addScaledVector(across, 3);
+    rim.position.copy(center).addScaledVector(normal, -1).addScaledVector(dir, 3);
+  } else {
+    // Un seul pied (le gauche), centré ; l'autre est obtenu par symétrie à l'assemblage.
+    W = 100;
+    H = 240;
+    const ankle = bone(a, 'LeftFoot').getWorldPosition(new THREE.Vector3());
+    const toe = bone(a, 'LeftToeBase').getWorldPosition(new THREE.Vector3());
+    const heel = ankle.z - 0.105;
+    const tip = toe.z + 0.085;
+    upm = 200 / (tip - heel);
+    cam.up.set(0, 0, 1);
+    origin = new THREE.Vector3(ankle.x * 0.6 + toe.x * 0.4, 0, tip + 20 / upm);
+    key.position.set(-1.5, -3, 2); fill.position.set(2, -2, -1); rim.position.set(0, 2, 0);
+  }
+  // Repère image : (x, y) en unités → monde
+  const halfW = W / 2 / upm;
+  const halfH = H / 2 / upm;
+  if (handCam) {
+    /* caméra déjà placée */
+  } else if (o.view === 'soles') {
+    cam.position.set(origin.x, -10, origin.z - halfH);
+    cam.lookAt(origin.x, 0, origin.z - halfH);
+  } else {
+    const cy = origin.y - halfH;
+    cam.position.set(0, cy, cam.position.z);
+    cam.lookAt(0, cy, 0);
+  }
+  cam.left = -halfW; cam.right = halfW; cam.top = halfH; cam.bottom = -halfH;
+  cam.near = 0.1; cam.far = 30;
+  cam.updateProjectionMatrix();
+
+  const px = o.px;
+  renderer.setPixelRatio(1);
+  renderer.setSize(px, Math.round((px * H) / W));
+  renderer.render(scene, cam);
+
+  const toUnits = (v: THREE.Vector3) => {
+    const p = v.clone().project(cam);
+    return [Math.round(((p.x + 1) / 2) * W * 10) / 10, Math.round(((1 - p.y) / 2) * H * 10) / 10];
+  };
+  const marks: Record<string, number[]> = {};
+  if (o.view === 'hand') {
+    // Bouts des doigts : tête de la 3e phalange prolongée de 60 % de sa longueur.
+    const P = (n: string) => bone(a, n).getWorldPosition(new THREE.Vector3());
+    for (const f of ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky']) {
+      const b3 = P(`LeftHand${f}3`);
+      const tip = b3.clone().add(b3.clone().sub(P(`LeftHand${f}2`)).multiplyScalar(0.6));
+      marks[`${f}Tip`] = toUnits(tip);
+      marks[`${f}1`] = toUnits(P(`LeftHand${f}1`));
+    }
+    marks.Wrist = toUnits(P('LeftHand'));
+  } else for (const n of LANDMARKS) marks[n] = toUnits(bone(a, n).getWorldPosition(new THREE.Vector3()));
+  return { png: renderer.domElement.toDataURL('image/png'), marks, size: [W, H], upm };
+}
+
+(window as any).render = render;
+(window as any).ready = true;

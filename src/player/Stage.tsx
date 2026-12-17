@@ -1,12 +1,15 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Camera, FigureKind, Stroke, Zone } from '../data/types';
-import { Figure } from '../figures/Figure';
+import { Figure, type Gender } from '../figures/Figure';
 import { mirrorPath } from '../figures/geometry';
+import { warpCam, warpFor, warpStroke, warpZone } from '../figures/warp';
+import { baseAngle, Hand, HandShadowDef, handScale, isRightHand, poseFor, type HandPose } from './Hand';
 import { pointAt, samplePath } from './path';
 
 /*
- * Scène animée : la silhouette, cadrée par une « caméra » qui glisse d'une étape à l'autre,
- * les zones à masser et les points de contact qui exécutent les gestes.
+ * Scène animée : le corps, cadré par une « caméra » qui glisse d'une étape à l'autre,
+ * les zones à masser et les mains qui exécutent les gestes.
+ * Les coordonnées saisies sont recalées sur le rendu du modèle choisi (voir figures/warp.ts).
  * Le temps `t` (secondes depuis le début de l'étape) est fourni par le lecteur : la pause fige tout.
  */
 
@@ -14,6 +17,10 @@ const DEFAULT_CYCLE: Record<Stroke['kind'], number> = { glide: 3, circle: 2, kne
 
 const TAU = Math.PI * 2;
 const ease = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * x);
+const smooth = (a: number, b: number, x: number) => {
+  const k = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
 const mx = (x: number) => 200 - x;
 
 function useSize<T extends Element>() {
@@ -36,11 +43,13 @@ function useSize<T extends Element>() {
 
 interface StageProps {
   kind: FigureKind;
-  gender: 'elle' | 'lui';
+  gender: Gender;
   cam: Camera;
   zones?: Zone[];
   strokes?: Stroke[];
-  /** Temps local de l'étape, en secondes. Absent : image fixe, sans point de contact. */
+  /** Ce qui touche la peau (« Pouces », « Paumes à plat »…) : choisit le geste de la main. */
+  hands?: string;
+  /** Temps local de l’étape, en secondes. Absent : image fixe, sans mains. */
   t?: number;
   /** Marge autour du cadre, en fraction (0.06 = 6 %). */
   inset?: number;
@@ -49,8 +58,18 @@ interface StageProps {
   children?: ReactNode;
 }
 
-export function Stage({ kind, gender, cam, zones = [], strokes = [], t, inset = 0.06, className = '', label, children }: StageProps) {
+export function Stage({ kind, gender, cam: rawCam, zones: rawZones, strokes: rawStrokes, hands = '', t, inset = 0.06, className = '', label, children }: StageProps) {
   const [ref, size] = useSize<HTMLDivElement>();
+  const shadowId = `hs${useId().replace(/:/g, '')}`;
+  const { cam, zones, strokes } = useMemo(() => {
+    const w = warpFor(kind, gender);
+    return {
+      cam: warpCam(w, rawCam),
+      zones: (rawZones ?? []).map((z) => warpZone(w, z)),
+      strokes: (rawStrokes ?? []).map((st) => warpStroke(w, st)),
+    };
+  }, [kind, gender, rawCam, rawZones, rawStrokes]);
+  const hand: HandCtx = { scale: handScale(kind, gender), base: (x, y) => baseAngle(kind, x, y), shadowId };
   const [ready, setReady] = useState(false);
   useLayoutEffect(() => {
     if (!size || ready) return;
@@ -76,16 +95,7 @@ export function Stage({ kind, gender, cam, zones = [], strokes = [], t, inset = 
               <stop offset="0" stopColor="#fff" stopOpacity=".22" />
               <stop offset="1" stopColor="#fff" stopOpacity="0" />
             </radialGradient>
-            <radialGradient id="touch-orb" cx=".34" cy=".28" r=".8">
-              <stop offset="0" stopColor="#fff" />
-              <stop offset=".22" style={{ stopColor: 'var(--accent2)' }} />
-              <stop offset=".62" style={{ stopColor: 'var(--accent)' }} />
-              <stop offset="1" style={{ stopColor: 'var(--deep)' }} />
-            </radialGradient>
-            <radialGradient id="touch-glow">
-              <stop offset="0" style={{ stopColor: 'var(--accent2)' }} stopOpacity=".55" />
-              <stop offset="1" style={{ stopColor: 'var(--accent2)' }} stopOpacity="0" />
-            </radialGradient>
+            <HandShadowDef id={shadowId} />
           </defs>
           <ellipse cx={W / 2} cy={H * 0.46} rx={W * 0.5} ry={H * 0.46} fill="url(#stage-spot)" />
           <g
@@ -97,7 +107,17 @@ export function Stage({ kind, gender, cam, zones = [], strokes = [], t, inset = 
               <ZoneMark key={`z${i}`} zone={z} u={u} />
             ))}
             {t !== undefined && strokes.map((st, i) => <StrokeGuide key={`g${i}`} stroke={st} u={u} t={t} />)}
-            {t !== undefined && strokes.map((st, i) => <StrokeTouch key={`t${i}`} stroke={st} u={u} t={t} />)}
+            {t !== undefined &&
+              strokes.map((st, i) => {
+                const o = handTurn(strokes, i, t);
+                return (
+                  o > 0 && (
+                    <g key={`t${i}`} opacity={o}>
+                      <StrokeTouch stroke={st} u={u} t={t} pose={poseFor(st, hands)} hand={hand} index={i} />
+                    </g>
+                  )
+                );
+              })}
           </g>
         </svg>
       )}
@@ -188,30 +208,111 @@ function glideProgress(t: number, cycle: number, closed: boolean) {
   return { f: 1, alpha: Math.max(0, 1 - (p - go) / (1 - go)) };
 }
 
-function Touch({ x, y, u, scale = 1, alpha = 1, ring }: { x: number; y: number; u: number; scale?: number; alpha?: number; ring?: { r: number; o: number } }) {
-  const r = 7.5 * u * scale;
-  return (
-    <g opacity={alpha}>
-      {ring && <circle cx={x} cy={y} r={ring.r} fill="none" stroke="var(--accent)" strokeWidth={2 * u} strokeOpacity={ring.o} />}
-      <circle cx={x} cy={y} r={r * 2.6} fill="url(#touch-glow)" />
-      <circle cx={x} cy={y + r * 0.35} r={r} fill="#000" opacity={0.18} />
-      <circle cx={x} cy={y} r={r} fill="url(#touch-orb)" stroke="#fff" strokeOpacity={0.85} strokeWidth={1.6 * u} />
-    </g>
-  );
+interface HandCtx {
+  scale: number;
+  /** Orientation de repos des doigts en un point. */
+  base: (x: number, y: number) => number;
+  shadowId: string;
 }
 
-function StrokeTouch({ stroke: st, u, t }: { stroke: Stroke; u: number; t: number }) {
+const wrap = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180;
+
+/** Orientation d'une main qui glisse : elle suit le trajet sans jamais se retourner (on tire la main en arrière plutôt). */
+/**
+ * Orientation d'une main qui glisse. Paume ou main en coupe : les doigts mènent le mouvement ; sur une boucle,
+ * la main ne se retourne jamais (on la tire en arrière plutôt). Pouce ou bout des doigts : la main garde
+ * sa position de repos et s'incline à peine vers le trajet.
+ */
+function glideAngle(base: number, pose: HandPose, closed: boolean, from: { x: number; y: number }, to: { x: number; y: number }) {
+  if (Math.hypot(to.x - from.x, to.y - from.y) < 1e-3) return base;
+  const along = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI + 90;
+  let dev = wrap(along - base);
+  if (pose === 'flat' || pose === 'open') {
+    if (!closed) return base + dev;
+    if (Math.abs(dev) > 90) dev -= Math.sign(dev) * 180;
+    return base + dev * 0.65;
+  }
+  if (Math.abs(dev) > 90) dev -= Math.sign(dev) * 180;
+  return base + Math.max(-25, Math.min(25, dev * 0.4));
+}
+
+const handsOf = (st: Stroke) => (st.mirror ? 2 : 1);
+
+/**
+ * On ne montre jamais plus de deux mains : quand une étape compte plusieurs gestes (par exemple trois points
+ * le long de la colonne), les mains passent de l'un à l'autre. Renvoie l'opacité des mains du geste `i`.
+ */
+function handTurn(strokes: Stroke[], i: number, t: number) {
+  const groups: number[] = [];
+  let g = 0;
+  let n = 0;
+  strokes.forEach((st) => {
+    if (n + handsOf(st) > 2) {
+      g++;
+      n = 0;
+    }
+    n += handsOf(st);
+    groups.push(g);
+  });
+  const count = g + 1;
+  if (count === 1) return 1;
+  const dwell = Math.max(3, 2 * Math.max(...strokes.map(cycleOf)));
+  const k = Math.floor(t / dwell) % count;
+  if (groups[i] !== k) return 0;
+  const local = t % dwell;
+  // Pas de fondu d'entrée au tout début de l'étape : les mains sont déjà en place.
+  return Math.min(1, t < dwell ? 1 : local / 0.3, (dwell - local) / 0.3);
+}
+
+/** Anneau d'appui, autour du point de contact. */
+function Ring({ x, y, r, o, u }: { x: number; y: number; r: number; o: number; u: number }) {
+  return <circle cx={x} cy={y} r={r} fill="none" stroke="var(--accent)" strokeWidth={2 * u} strokeOpacity={o} />;
+}
+
+interface TouchProps {
+  stroke: Stroke;
+  u: number;
+  t: number;
+  pose: HandPose;
+  hand: HandCtx;
+  index: number;
+}
+
+function StrokeTouch({ stroke: st, u, t, pose, hand, index }: TouchProps) {
   const c = cycleOf(st);
   const ph = (((t % c) + c) % c) / c;
+  const { scale, base, shadowId } = hand;
+  const h = (p: { key: number | string; x: number; y: number; angle?: number; lift?: number; press?: number; opacity?: number; pose?: HandPose; side?: boolean }) => {
+    const angle = p.angle ?? base(p.x, p.y);
+    return (
+      <Hand
+        key={p.key}
+        pose={p.pose ?? pose}
+        x={p.x}
+        y={p.y}
+        angle={angle}
+        right={isRightHand(p.x, angle, p.side ?? index % 2 === 1)}
+        scale={scale}
+        lift={p.lift}
+        press={p.press}
+        opacity={p.opacity}
+        shadowId={shadowId}
+      />
+    );
+  };
 
   if (st.kind === 'glide') {
     const paths = st.mirror ? [st.d, mirrorPath(st.d)] : [st.d];
-    const prog = glideProgress(t, c, samplePath(st.d).closed);
+    const closed = samplePath(st.d).closed;
+    const prog = glideProgress(t, c, closed);
     return (
       <>
         {paths.map((d, i) => {
-          const pt = pointAt(samplePath(d), prog.f);
-          return <Touch key={i} x={pt.x} y={pt.y} u={u} alpha={prog.alpha} />;
+          const sp = samplePath(d);
+          const pt = pointAt(sp, prog.f);
+          const a = pointAt(sp, Math.max(0, prog.f - 0.04));
+          const b = pointAt(sp, Math.min(1, prog.f + 0.04));
+          return h({ key: i, x: pt.x, y: pt.y, angle: glideAngle(base(pt.x, pt.y), pose, closed, a, b), lift: 1 - prog.alpha, opacity: 0.25 + 0.75 * prog.alpha, side: i === 1 });
         })}
       </>
     );
@@ -224,26 +325,34 @@ function StrokeTouch({ stroke: st, u, t }: { stroke: Stroke; u: number; t: numbe
     return (
       <>
         {xs.map((x, i) => {
-          // Les deux mains tournent en miroir l'une de l'autre.
-          const a = dir * (i === 0 ? 1 : -1) * ph * TAU - Math.PI / 2;
-          return <Touch key={i} x={x + Math.cos(a) * st.r} y={st.y + Math.sin(a) * st.r} u={u} />;
+          // Les deux mains tournent en miroir l'une de l'autre ; le poignet accompagne un peu le mouvement.
+          const s = dir * (i === 0 ? 1 : -1);
+          const a = s * ph * TAU - Math.PI / 2;
+          return h({ key: i, x: x + Math.cos(a) * st.r, y: st.y + Math.sin(a) * st.r, angle: base(x, st.y) + s * 7 * Math.sin(ph * TAU), side: i === 1 });
         })}
       </>
     );
   }
 
   if (st.kind === 'knead') {
+    // La main saisit (fermée), soulève, puis relâche (ouverte). Les deux images se relaient vite,
+    // la main fermée passant par-dessus, pour éviter l'effet de transparence.
+    const grip = 0.5 - 0.5 * Math.cos(ph * TAU);
+    const shut = smooth(0.3, 0.55, grip);
+    const open = 1 - smooth(0.5, 0.75, grip);
     const r = st.r ?? 7;
-    const gap = r * (0.35 + 0.65 * (0.5 + 0.5 * Math.cos(ph * TAU)));
-    const squeeze = 1 - 0.18 * (0.5 - 0.5 * Math.cos(ph * TAU));
     return (
       <>
-        {xs.map((x, i) => (
-          <g key={i}>
-            <Touch x={x - gap} y={st.y} u={u} scale={squeeze} />
-            <Touch x={x + gap} y={st.y} u={u} scale={squeeze} />
-          </g>
-        ))}
+        {xs.map((x, i) => {
+          const sx = (i === 0 ? 1 : -1) * r * 0.25 * (1 - grip);
+          const common = { x: x + sx, y: st.y + r * 0.2 * grip, lift: grip * 0.35, side: i === 1 };
+          return (
+            <g key={i}>
+              {open > 0 && h({ ...common, key: 'o', pose: 'open', opacity: open })}
+              {shut > 0 && h({ ...common, key: 'c', pose: 'closed', opacity: shut })}
+            </g>
+          );
+        })}
       </>
     );
   }
@@ -251,23 +360,33 @@ function StrokeTouch({ stroke: st, u, t }: { stroke: Stroke; u: number; t: numbe
   if (st.kind === 'press') {
     // Appui progressif (35 %), tenue (40 %), relâchement (25 %).
     const depth = ph < 0.35 ? ease(ph / 0.35) : ph < 0.75 ? 1 : 1 - ease((ph - 0.75) / 0.25);
-    const base = (st.r ?? 6) + 4 * u;
+    const ring = (st.r ?? 6) + 4 * u;
     return (
       <>
         {xs.map((x, i) => (
-          <Touch key={i} x={x} y={st.y} u={u} scale={1 - 0.22 * depth} ring={{ r: base + depth * 6 * u, o: 0.25 + 0.55 * depth }} />
+          <g key={i}>
+            <Ring x={x} y={st.y} r={ring + depth * 6 * u} o={0.25 + 0.55 * depth} u={u} />
+            {h({ key: 'h', x, y: st.y, press: depth, lift: (1 - depth) * 0.25, side: i === 1 })}
+          </g>
         ))}
       </>
     );
   }
 
   if (st.kind === 'tap') {
-    const hit = Math.abs(Math.sin(ph * Math.PI));
+    // Les deux mains frappent en alternance ; une onde marque chaque impact.
     return (
       <>
-        {xs.map((x, i) => (
-          <Touch key={i} x={x} y={st.y - hit * 3 * u} u={u} scale={0.85 + hit * 0.3} ring={{ r: (st.r ?? 6) * (0.4 + ph * 1.2) + 3 * u, o: (1 - ph) * 0.7 }} />
-        ))}
+        {xs.map((x, i) => {
+          const q = (ph + i * 0.5) % 1;
+          const up = Math.sin(q * Math.PI);
+          return (
+            <g key={i}>
+              <Ring x={x} y={st.y} r={(st.r ?? 6) * (0.4 + q * 1.2) + 3 * u} o={(1 - q) * 0.6} u={u} />
+              {h({ key: 'h', x, y: st.y - up * 4 * u, lift: up, side: i === 1 })}
+            </g>
+          );
+        })}
       </>
     );
   }
@@ -278,23 +397,16 @@ function StrokeTouch({ stroke: st, u, t }: { stroke: Stroke; u: number; t: numbe
     return (
       <>
         {xs.map((x, i) => (
-          <Touch key={i} x={x + dx} y={st.y + dy} u={u} ring={{ r: (st.r ?? 6) + 4 * u + Math.abs(dx) * 2, o: 0.5 }} />
+          <g key={i}>
+            <Ring x={x} y={st.y} r={(st.r ?? 6) + 4 * u + Math.abs(dx) * 2} o={0.45} u={u} />
+            {h({ key: 'h', x: x + dx, y: st.y + dy, angle: base(x, st.y) + dx * 0.8, side: i === 1 })}
+          </g>
         ))}
       </>
     );
   }
 
-  // hold : paume posée, qui « respire » lentement.
+  // hold : main posée, qui accompagne lentement la respiration.
   const breath = 0.5 - 0.5 * Math.cos(ph * TAU);
-  const r = st.r ?? 14;
-  return (
-    <>
-      {xs.map((x, i) => (
-        <g key={i}>
-          <ellipse cx={x} cy={st.y} rx={r * (1 + breath * 0.08)} ry={r * 1.2 * (1 + breath * 0.08)} fill="var(--accent2)" fillOpacity={0.16 + breath * 0.1} stroke="var(--accent)" strokeOpacity={0.55} strokeWidth={1.6 * u} strokeDasharray={`${4 * u} ${4 * u}`} />
-          <Touch x={x} y={st.y} u={u} scale={0.9 + breath * 0.1} />
-        </g>
-      ))}
-    </>
-  );
+  return <>{xs.map((x, i) => h({ key: i, x, y: st.y - breath * 1.2 * u, press: breath * 0.6, side: i === 1 }))}</>;
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { VIEWBOX, mirrorPath } from '../figures/geometry';
+import { warpFor, warpPath } from '../figures/warp';
 import { pointAt, samplePath } from '../player/path';
 import { BODY_ZONES, TECHNIQUES } from './catalog';
 import { MASSAGES, durationLabel, totalSeconds } from './massages';
@@ -50,6 +51,36 @@ describe('outils', () => {
     expect(p.length).toBeCloseTo(100);
     expect(pointAt(p, 0.25).x).toBeCloseTo(25);
     expect(p.closed).toBe(false);
+  });
+
+  it('recale les coordonnées sur le corps rendu, symétriquement', () => {
+    for (const kind of ['back', 'face', 'soles', 'baby'] as const) {
+      for (const g of ['elle', 'lui'] as const) {
+        const w = warpFor(kind, g);
+        const [x, y] = w(80, 120);
+        const [mx, my] = w(120, 120);
+        expect(x + mx).toBeCloseTo(200);
+        expect(y).toBeCloseTo(my);
+        const [cx] = w(100, 90);
+        expect(cx).toBeCloseTo(100);
+      }
+    }
+    expect(warpPath(warpFor('back', 'elle'), 'M90 200 C88 150 80 120 70 100')).toMatch(/^M[\d.]+ [\d.]+ C([\d.]+ [\d.]+ ?){3}$/);
+  });
+
+  it('garde chaque massage dans son image après recalage', () => {
+    for (const m of MASSAGES) {
+      const [W, H] = VIEWBOX[m.figure];
+      for (const g of ['elle', 'lui'] as const) {
+        const w = warpFor(m.figure, g);
+        for (const s of m.steps) {
+          for (const z of s.zones ?? []) {
+            const [x, y] = w(z.x, z.y);
+            expect(x >= 0 && x <= W && y >= 0 && y <= H, `${m.id} · ${s.title}`).toBe(true);
+          }
+        }
+      }
+    }
   });
 
   it('formate les durées', () => {

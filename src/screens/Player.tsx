@@ -53,12 +53,12 @@ export function Player({ m }: { m: Massage }) {
           cam={step.cam}
           zones={step.zones}
           strokes={step.strokes}
+          hands={step.hands}
           t={p.stepElapsed}
           label={`Illustration de l’étape : ${step.title}`}
           className="stage-fill"
         />
         <div className="stage-chips">
-          <span className="stage-chip">{TECHNIQUES[step.technique].label}</span>
           <span className="stage-chip" aria-label={`Pression ${PRESSURE_LABEL[step.pressure].toLowerCase()}`}>
             <Pressure level={step.pressure} />
             {PRESSURE_LABEL[step.pressure]}
@@ -140,7 +140,7 @@ export function Player({ m }: { m: Massage }) {
         />
         <div style={{ minWidth: 0 }}>
           <p className="eyebrow" style={{ color: 'var(--accent)' }}>
-            {step.hands}
+            {TECHNIQUES[step.technique].label}
           </p>
           <h1 className="t" style={{ marginTop: 4 }} key={index}>
             {step.title}

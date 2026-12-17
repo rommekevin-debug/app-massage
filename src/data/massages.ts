@@ -1,8 +1,9 @@
 import type { Camera, Massage } from './types';
 
 /*
- * Les 12 massages de la V1. Les coordonnées (zones, tracés, caméras) sont dans le repère de la figure :
- * voir src/figures/geometry.ts. `mirror: true` reproduit le geste de l'autre côté du corps.
+ * Les 12 massages de la V1. Les coordonnées (zones, tracés, caméras) sont saisies dans le repère de référence
+ * de chaque vue (src/figures/geometry.ts), puis recalées sur le corps affiché par src/figures/warp.ts.
+ * `mirror: true` reproduit le geste de l'autre côté du corps.
  */
 
 const BACK_FULL: Camera = [0, 0, 200, 400];
