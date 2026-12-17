@@ -1,0 +1,32 @@
+# Paume — tutoriels de massage
+
+Application web (PWA) pensée pour le téléphone : douze massages guidés pas à pas, pour elle, lui et bébé.
+Chaque étape est animée (zones à masser, gestes, pression), avec une roue graduée qui décompte le temps.
+
+> « Paume » est un nom provisoire.
+
+## Démarrer
+
+```bash
+npm install
+npm run dev        # serveur de développement
+npm test           # vérifications du contenu (zones, caméras, durées)
+npm run build      # version de production dans dist/
+```
+
+## Organisation
+
+- `src/data/` : catégories, précautions, sources et les 12 massages (étapes, caméras, gestes).
+- `src/figures/` : silhouettes vectorielles (dos, visage, plantes des pieds, bébé).
+- `src/player/` : scène animée, roue graduée et horloge du lecteur.
+- `src/screens/` : présentation, accueil (carte du corps), catalogue, fiche, lecteur, favoris, réglages, sécurité.
+
+## Mise en ligne
+
+Le dossier `dist/` est un site statique : Vercel, Netlify ou GitHub Pages conviennent sans configuration
+(commande de build `npm run build`, dossier de sortie `dist`). Une fois en ligne, l'application peut être
+ajoutée à l'écran d'accueil du téléphone et fonctionne hors connexion.
+
+## Avertissement
+
+Massages de bien-être, sans visée thérapeutique. Le contenu ne remplace pas un avis médical.

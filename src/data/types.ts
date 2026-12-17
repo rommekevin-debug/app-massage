@@ -1,0 +1,98 @@
+/** Public visé par un massage, et silhouette affichée sur la carte du corps. */
+export type Audience = 'elle' | 'lui' | 'bebe';
+
+/** Illustration utilisée par un massage. Chaque vue a son propre repère (voir src/figures). */
+export type FigureKind = 'back' | 'face' | 'soles' | 'baby';
+
+export type CategoryId = 'relaxant' | 'tonique' | 'dos-nuque' | 'sportif' | 'traditions' | 'bebe';
+
+/** Zones de la carte du corps (accueil). */
+export type BodyZoneId =
+  | 'tete'
+  | 'nuque'
+  | 'epaules'
+  | 'dos'
+  | 'lombaires'
+  | 'bras'
+  | 'jambes'
+  | 'pieds'
+  | 'b-visage'
+  | 'b-torse'
+  | 'b-ventre'
+  | 'b-bras'
+  | 'b-jambes'
+  | 'b-pieds';
+
+export type TechniqueId =
+  | 'contact'
+  | 'effleurage'
+  | 'petrissage'
+  | 'friction'
+  | 'pression'
+  | 'percussion'
+  | 'vibration'
+  | 'mobilisation';
+
+/** Cadre de la « caméra » : x, y, largeur, hauteur dans le repère de la figure. */
+export type Camera = readonly [number, number, number, number];
+
+/** Point à toucher, mis en lumière pendant l'étape. `mirror` le duplique de l'autre côté (x → 200 − x). */
+export interface Zone {
+  x: number;
+  y: number;
+  r: number;
+  mirror?: boolean;
+}
+
+/**
+ * Geste animé :
+ * - glide : le point de contact suit le tracé `d`, en boucle ;
+ * - circle : petits cercles de rayon `r` autour de (x, y) ;
+ * - knead : pétrissage, deux appuis qui se rapprochent et s'écartent ;
+ * - press : pression tenue puis relâchée ;
+ * - tap : percussions rapides ;
+ * - vibrate : vibration sur place ;
+ * - hold : mains posées, immobiles.
+ */
+export type Stroke =
+  | { kind: 'glide'; d: string; mirror?: boolean; cycle?: number }
+  | { kind: 'circle'; x: number; y: number; r: number; mirror?: boolean; cycle?: number; ccw?: boolean }
+  | { kind: 'knead' | 'press' | 'tap' | 'vibrate' | 'hold'; x: number; y: number; r?: number; mirror?: boolean; cycle?: number };
+
+export interface Step {
+  title: string;
+  seconds: number;
+  technique: TechniqueId;
+  /** Ce qui touche la peau : paumes, pouces, bout des doigts… */
+  hands: string;
+  /** 1 légère, 2 moyenne, 3 appuyée. */
+  pressure: 1 | 2 | 3;
+  text: string;
+  tip?: string;
+  cam: Camera;
+  zones?: Zone[];
+  strokes?: Stroke[];
+}
+
+export interface Massage {
+  id: string;
+  name: string;
+  /** Une phrase, affichée sur les cartes. */
+  short: string;
+  category: CategoryId;
+  audience: Audience[];
+  figure: FigureKind;
+  bodyZones: BodyZoneId[];
+  level: 'Débutant' | 'Intermédiaire';
+  position: string;
+  intro: string;
+  origin?: string;
+  benefits: string[];
+  material: string[];
+  prep: string[];
+  /** Points de vigilance propres à ce massage, en plus des précautions générales. */
+  cautions: string[];
+  /** Badges courts, affichés en tête de fiche. */
+  warnings?: string[];
+  steps: Step[];
+}
