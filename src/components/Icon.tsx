@@ -83,7 +83,10 @@ export const CATEGORY_ICON: Record<CategoryId, IconName> = {
   bebe: 'baby',
 };
 
-/** Logo : une onde qui part d'un point de contact. */
+/** Logo : un « P. » penché, dont le point est le point de contact de la main (comme sur la carte du corps). */
+const LOGO_P =
+  'M27.65 37.18V31.57H34.64Q35.99 31.57 37.07 31.02Q38.16 30.47 38.8 29.41Q39.45 28.36 39.45 26.85Q39.45 25.35 38.8 24.29Q38.16 23.23 37.07 22.68Q35.99 22.14 34.64 22.14H27.65V16.52H35.67Q38.78 16.52 41.26 17.78Q43.75 19.03 45.2 21.34Q46.65 23.65 46.65 26.85Q46.65 30.02 45.2 32.35Q43.75 34.67 41.26 35.92Q38.78 37.18 35.67 37.18ZM22.11 49V16.52H29.35V49Z';
+
 export function Logo({ size = 34 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
@@ -95,11 +98,10 @@ export function Logo({ size = 34 }: { size?: number }) {
         </radialGradient>
       </defs>
       <rect width="64" height="64" rx="20" fill="url(#logo-g)" />
-      <g fill="none" stroke="var(--on)" strokeLinecap="round" strokeWidth="3.4">
-        <path d="M22 42a14 14 0 0 1 20 0" opacity=".5" />
-        <path d="M16 35a22 22 0 0 1 32 0" opacity=".28" />
+      <g transform="rotate(-14 32 32) translate(-3.5 0)">
+        <path d={LOGO_P} fill="var(--on)" />
+        <circle cx="45" cy="45.6" r="4.6" fill="var(--logo-dot)" />
       </g>
-      <circle cx="32" cy="45" r="5.5" fill="var(--on)" />
     </svg>
   );
 }
