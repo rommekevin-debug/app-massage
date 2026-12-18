@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { HumanAvatar, loadHumanPackage } from './hf/runtime';
-import { hairShell } from './hairShell';
 
 /*
  * Banc de rendu : produit des images haute définition des silhouettes (fond transparent)
@@ -104,12 +103,6 @@ function setClip(a: HumanAvatar, gender: Who, view: View) {
   const k = (bone(a, 'Head').getWorldPosition(new THREE.Vector3()).y + 0.12) / 1.7;
   const shortTop = hips + 0.07 * k;
   const shortBottom = hips - (hips - knee) * 0.42;
-  const hipW = Math.abs(bone(a, 'LeftUpLeg').getWorldPosition(new THREE.Vector3()).x) + 0.11 * k;
-  const cut: Cut = {
-    top: shortTop, bottom: shortBottom, hipW, k,
-    legX: Math.abs(bone(a, 'LeftUpLeg').getWorldPosition(new THREE.Vector3()).x),
-    bodyTop: shortTop - ((window as any).__bodyTopOff ?? 0.05 * k + 0.012), eps: 0.012,
-  };
   const garments: THREE.SkinnedMesh[] = [];
   a.group.traverse((o) => {
     if (o instanceof THREE.SkinnedMesh && o.name.startsWith('clothes-') && !o.name.endsWith('-top')) garments.push(o);
@@ -124,8 +117,7 @@ function setClip(a: HumanAvatar, gender: Who, view: View) {
     m.polygonOffsetUnits = -8;
     m.needsUpdate = true;
     // Le short est un premier exemplaire ; la brassière, une copie découpée plus haut.
-    m.clippingPlanes = [];
-    cutShader(m, 'garment', cut);
+    m.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), shortTop), new THREE.Plane(new THREE.Vector3(0, 1, 0), -shortBottom)];
     const old = o.parent?.getObjectByName(`${o.name}-top`);
     if (old) old.parent!.remove(old);
     if (view === 'face') {
@@ -155,92 +147,19 @@ function setClip(a: HumanAvatar, gender: Who, view: View) {
     const hm = o.material as THREE.MeshStandardMaterial;
     hm.alphaTest = 0.02;
     hm.needsUpdate = true;
-    if (gender === 'elle') napeCut(hm, bone(a, 'Head').getWorldPosition(new THREE.Vector3()));
     if (gender !== 'elle') return; // frange posée sur le front : une calotte y créerait des taches
     o.parent?.getObjectByName(`${o.name}-cap`)?.removeFromParent();
     const cap = new THREE.SkinnedMesh(o.geometry, new THREE.MeshStandardMaterial({
       color: gender === 'elle' ? 0x2b1a12 : 0x161413, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 6,
     }));
-    napeCut(cap.material as THREE.MeshStandardMaterial, bone(a, 'Head').getWorldPosition(new THREE.Vector3()));
     cap.name = `${o.name}-cap`;
     cap.bind(o.skeleton, o.bindMatrix);
     cap.frustumCulled = false;
     cap.renderOrder = -1;
     o.parent!.add(cap);
   });
-  return cut;
-}
-
-/** Nuque du chignon : ligne arrondie au lieu de la pointe en V des mèches. */
-function napeCut(m: THREE.MeshStandardMaterial, hb: THREE.Vector3) {
-  m.userData.baseCompile ??= m.onBeforeCompile;
-  const base = m.userData.baseCompile as typeof m.onBeforeCompile;
-  const N = (window as any).__nape ?? {};
-  const y0 = hb.y + (N.y ?? 0.028), curve = N.k ?? 25, z0 = hb.z + (N.z ?? 0.02), soft = N.s ?? 0.006;
-  const f = (v: number) => v.toFixed(5);
-  m.onBeforeCompile = (sh, r) => {
-    base.call(m, sh, r);
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vNapeW;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvNapeW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vNapeW;')
-      .replace('#include <alphatest_fragment>', `{
-        float nx = vNapeW.x * 900.0;
-        float nz = fract(sin(floor(nx) * 12.9898) * 43758.5453);
-        float nz2 = fract(sin((floor(nx) + 1.0) * 12.9898) * 43758.5453);
-        float ex = max(abs(vNapeW.x) - ${f(N.w ?? 0.022)}, 0.0);
-        float line = ${f(y0)} + ${f(curve)} * ex * ex + (mix(nz, nz2, fract(nx)) - 0.5) * 0.0045;
-        float back = smoothstep(${f(z0)}, ${f(z0 - 0.03)}, vNapeW.z);
-        float cutA = back * smoothstep(line, line - ${f(soft)}, vNapeW.y);
-        if (cutA > 0.5) discard;
-        diffuseColor.a *= 1.0 - cutA;
-      }
-      #include <alphatest_fragment>`);
-  };
-  m.customProgramCacheKey = () => `nape-${f(N.w ?? 0.022)}-${f(y0)}-${f(curve)}-${f(z0)}-${m.transparent}-${m.name}`;
-  m.needsUpdate = true;
-}
-
-interface Cut { top: number; bottom: number; hipW: number; legX: number; k: number; bodyTop: number; eps: number }
-
-/**
- * Découpe des vêtements et du corps dans le shader (au lieu de plans horizontaux) :
- * ceinture légèrement incurvée, ourlet qui suit la jambe (plus haut à l'entrejambe), bande d'ourlet
- * plus sombre. Le corps est masqué sous le vêtement avec la même courbe.
- */
-function cutShader(m: THREE.Material, mode: 'garment' | 'body' | 'none', c: Cut) {
-  const f = (v: number) => v.toFixed(5);
-  const glsl = `
-varying vec3 vCutW;
-float cutTop(vec3 p) { float u = clamp(p.x / ${f(c.hipW)}, -1.0, 1.0); return ${f(c.top)} - ${f(0.012 * c.k)} * (1.0 - u * u); }
-float cutHem(vec3 p) {
-  float ax = abs(p.x);
-  return ${f(c.bottom)} + 0.28 * (${f(c.legX)} - ax) + 1.1 * pow(ax - ${f(c.legX)}, 2.0) + ${f(0.03 * c.k)} * smoothstep(0.06, 0.0, ax);
-}`;
-  const key = `cut-${mode}-${JSON.stringify(c)}`;
-  if (mode === 'none') { m.onBeforeCompile = () => {}; m.customProgramCacheKey = () => 'cut-none'; m.needsUpdate = true; return; }
-  m.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vCutW;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvCutW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    const test = mode === 'garment'
-      ? `if (vCutW.y > cutTop(vCutW) || vCutW.y < cutHem(vCutW)) discard;`
-      : `if (vCutW.y < ${f(c.bodyTop)} - 0.006 * (1.0 - pow(clamp(vCutW.x / ${f(c.hipW)}, -1.0, 1.0), 2.0)) && vCutW.y > cutHem(vCutW) + ${f(c.eps)} && abs(vCutW.x) < ${f(c.hipW)}) discard;`;
-    const band = mode === 'garment'
-      ? `{ float dt = cutTop(vCutW) - vCutW.y, dh = vCutW.y - cutHem(vCutW);
-           float wb = 1.0 - smoothstep(${f(0.024 * c.k)}, ${f(0.03 * c.k)}, dt);
-           float hb = 1.0 - smoothstep(${f(0.012 * c.k)}, ${f(0.016 * c.k)}, dh);
-           diffuseColor.rgb *= 1.0 - 0.14 * max(wb, hb);
-           diffuseColor.rgb *= 1.0 - 0.18 * (smoothstep(0.004, 0.0, abs(dt - ${f(0.03 * c.k)})) + smoothstep(0.004, 0.0, abs(dh - ${f(0.016 * c.k)}))); }`
-      : '';
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${glsl}`)
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${test}`)
-      .replace('#include <map_fragment>', `#include <map_fragment>\n${band}`);
-  };
-  m.customProgramCacheKey = () => key;
-  m.needsUpdate = true;
+  const hipW = Math.abs(bone(a, 'LeftUpLeg').getWorldPosition(new THREE.Vector3()).x) + 0.11 * k;
+  return [shortTop - 0.05 * k, shortBottom, hipW] as const;
 }
 
 
@@ -390,12 +309,6 @@ function bakeSmooth(root: THREE.Object3D) {
     let Pw = new Float32Array(P);
     for (let it = 0; it < iter; it++) ({ P: Pw, T, UV } = loopSubdivide(Pw, T, UV));
     const sub = toGeometry(Pw, T, UV);
-    if (o.name.startsWith('clothes-')) {
-      // Tissu légèrement décollé de la peau : plus de peau qui transperce.
-      const push = Number((window as any).__clothPush ?? 0.003);
-      const pa = sub.attributes.position, na = sub.attributes.normal;
-      for (let i = 0; i < pa.count; i++) pa.setXYZ(i, pa.getX(i) + na.getX(i) * push, pa.getY(i) + na.getY(i) * push, pa.getZ(i) + na.getZ(i) * push);
-    }
     const mesh = new THREE.Mesh(sub, o.material);
     mesh.name = `${o.name}-smooth`;
     mesh.castShadow = o.castShadow;
@@ -428,9 +341,19 @@ async function render(o: Opts) {
     if (m instanceof THREE.SkinnedMesh && !m.name.startsWith('clothes-')) {
       const mat = m.material as THREE.MeshStandardMaterial;
       // Vue des plantes : on ne garde que les pieds (sous les chevilles).
-      mat.clipIntersection = false;
-      mat.clippingPlanes = o.view === 'soles' ? [new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.13)] : [];
-      if (m === body0) cutShader(mat, o.view !== 'soles' && o.view !== 'hand' && o.clothes !== false ? 'body' : 'none', shortsRange);
+      const sh = shortsRange;
+      mat.clipIntersection = o.view !== 'soles' && m === body0;
+      mat.clippingPlanes =
+        o.view === 'soles'
+          ? [new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.13)]
+          : m === body0 && o.clothes !== false
+            ? [
+                new THREE.Plane(new THREE.Vector3(0, 1, 0), -(sh[0] - 0.012)),
+                new THREE.Plane(new THREE.Vector3(0, -1, 0), sh[1] + 0.012),
+                new THREE.Plane(new THREE.Vector3(1, 0, 0), -sh[2]),
+                new THREE.Plane(new THREE.Vector3(-1, 0, 0), -sh[2]),
+              ]
+            : [];
       mat.needsUpdate = true;
     }
   });
@@ -443,7 +366,6 @@ async function render(o: Opts) {
   const closed = o.view === 'face' ? 1 : 0;
   a.setExpression('eyeBlinkLeft', closed);
   a.setExpression('eyeBlinkRight', closed);
-
   a.group.traverse((m) => { if (m instanceof THREE.Mesh) { m.castShadow = !m.name.startsWith('hair') && !m.name.startsWith('eye'); m.receiveShadow = true; } });
   a.group.updateMatrixWorld(true);
 
@@ -542,32 +464,7 @@ async function render(o: Opts) {
   const px = o.px;
   renderer.setPixelRatio(1);
   renderer.setSize(px, Math.round((px * H) / W));
-  // Homme : coupe courte sculptée à la place de la coupe au bol (cheveux MakeHuman masqués).
-  const shell = o.gender === 'lui' && o.view !== 'hand' && o.view !== 'soles' && ((window as any).__shell ?? 1);
-  if (shell) a.group.traverse((m) => { if (m.name.startsWith('hair')) m.visible = false; });
-  let headFrame: { c: THREE.Vector3; r: THREE.Vector3 } | undefined;
-  if (shell) {
-    const hb = bone(a, 'Head').getWorldPosition(new THREE.Vector3());
-    const hbox = new THREE.Box3();
-    const v = new THREE.Vector3();
-    for (let i = 0; i < body.geometry.attributes.position.count; i++) {
-      body.getVertexPosition(i, v);
-      v.applyMatrix4(body.matrixWorld);
-      if (v.y > hb.y + 0.01) hbox.expandByPoint(v);
-    }
-    const S = (window as any).__shellFrame ?? {};
-    const ry = (hbox.max.y - hb.y) * (S.ry ?? 0.62);
-    headFrame = {
-      c: new THREE.Vector3(0, hbox.max.y - ry, hbox.min.z + (S.cz ?? 0.52) * (hbox.max.z - hbox.min.z)),
-      r: new THREE.Vector3(S.rx ?? 0.084, ry, (hbox.max.z - hbox.min.z) * (S.rz ?? 0.5)),
-    };
-    (window as any).__shellInfo = { hb: hb.toArray(), box: [hbox.min.toArray(), hbox.max.toArray()], c: headFrame.c.toArray(), r: headFrame.r.toArray() };
-  }
   const restore = bakeSmooth(a.group);
-  if (headFrame) {
-    const bs = smoothed.getObjectByName('body-smooth') as THREE.Mesh | undefined;
-    if (bs) smoothed.add(hairShell(bs, { color: (window as any).__shellColor ?? '#2a1d16', center: headFrame.c, radii: headFrame.r }));
-  }
   scene.add(smoothed);
   renderer.render(scene, cam);
   restore();

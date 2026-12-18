@@ -26,11 +26,7 @@ node shoot.cjs hands '[{"gender":"elle","view":"hand","px":800,"hand":"flat","na
 python3 export.py
 ```
 
-- Réglages des vues (cadrage, lumières, yeux fermés) : `src/main.ts`.
-- Short : découpé dans le shader (`cutShader`), avec un ourlet qui suit la jambe et une bande d'ourlet plus sombre ;
-  le tissu est légèrement décollé de la peau pour qu'elle ne le transperce pas.
-- Cheveux : l'homme a une coupe courte sculptée sur le crâne (`src/hairShell.ts`), à la place de la coupe au bol
-  de MakeHuman ; la nuque du chignon de la femme est arrondie (`napeCut`).
+- Réglages des vues (cadrage, lumières, vêtements découpés en short, yeux fermés) : `src/main.ts`.
 - Lissage : avant chaque rendu, la peau, les vêtements et les cheveux sont figés dans la pose puis subdivisés deux fois
   (Loop, sur le maillage soudé), pour des contours arrondis. `window.__smooth = 0` dans la page désactive le lissage.
 - Poses (bras, doigts des six gestes de main) : `pose.js`.
