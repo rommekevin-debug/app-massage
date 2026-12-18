@@ -1,6 +1,6 @@
 # Paume — tutoriels de massage
 
-Application web (PWA) pensée pour le téléphone : douze massages guidés pas à pas, pour elle, lui et bébé.
+Application web (PWA) pensée pour le téléphone : trente massages guidés pas à pas, pour elle, lui et bébé, du niveau débutant au niveau expérimenté.
 Chaque étape est animée (zones à masser, gestes, pression), avec une roue graduée qui décompte le temps.
 
 > « Paume » est un nom provisoire.
@@ -16,7 +16,7 @@ npm run build      # version de production dans dist/
 
 ## Organisation
 
-- `src/data/` : catégories, précautions, sources et les 12 massages (étapes, caméras, gestes).
+- `src/data/` : catégories, niveaux, techniques, précautions, sources ; `gestes.ts` (cadrages et gestes réutilisables) ; `massages.ts` et `massages-v2.ts` (les 30 massages, étape par étape).
 - `src/figures/` : corps rendus en 3D (dos, visage, plantes des pieds, bébé) et recalage des coordonnées saisies.
 - `public/figures`, `public/hands` : images des corps et des gestes de la main, produites par `tools/render` (voir son README).
 - `src/player/` : scène animée (dont la main qui exécute les gestes), roue graduée et horloge du lecteur.

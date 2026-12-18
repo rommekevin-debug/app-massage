@@ -5,6 +5,7 @@ import { navigate } from '../lib/router';
 import { usePrefs } from '../lib/store';
 import { Stage } from '../player/Stage';
 import { Icon } from './Icon';
+import { LevelBars } from './ui';
 
 /** Vignette : la silhouette cadrée sur l'étape la plus parlante, zones en surbrillance. */
 export function Thumb({ m }: { m: Massage }) {
@@ -13,7 +14,8 @@ export function Thumb({ m }: { m: Massage }) {
   return <Stage className="thumb" kind={m.figure} gender={audience === 'lui' ? 'lui' : 'elle'} cam={s.cam} zones={s.zones} inset={0.02} />;
 }
 
-export function MassageCard({ m }: { m: Massage }) {
+/** `showLevel` à false quand la liste est déjà rangée sous un titre de niveau. */
+export function MassageCard({ m, showLevel = true }: { m: Massage; showLevel?: boolean }) {
   const { favorites } = usePrefs();
   const fav = favorites.includes(m.id);
   return (
@@ -28,7 +30,12 @@ export function MassageCard({ m }: { m: Massage }) {
             {durationLabel(totalSeconds(m))}
           </span>
           <span>{categoryLabel(m.category)}</span>
-          <span>{m.level}</span>
+          {showLevel && (
+            <span>
+              <LevelBars level={m.level} />
+              {m.level}
+            </span>
+          )}
         </span>
       </span>
       {fav && (

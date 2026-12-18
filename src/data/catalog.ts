@@ -1,11 +1,11 @@
-import type { Audience, BodyZoneId, CategoryId, TechniqueId } from './types';
+import type { Audience, BodyZoneId, CategoryId, Level, TechniqueId } from './types';
 
 export const CATEGORIES: { id: CategoryId; label: string; blurb: string }[] = [
   { id: 'relaxant', label: 'Relaxant', blurb: 'Gestes lents et enveloppants pour lâcher prise.' },
   { id: 'dos-nuque', label: 'Dos & nuque', blurb: 'Cibler les tensions du quotidien.' },
   { id: 'sportif', label: 'Sportif', blurb: 'Accompagner la récupération après l’effort.' },
   { id: 'tonique', label: 'Tonique', blurb: 'Un rythme plus vif pour réveiller le corps.' },
-  { id: 'traditions', label: 'Traditions', blurb: 'Des pratiques venues d’Inde et d’Asie.' },
+  { id: 'traditions', label: 'Traditions', blurb: 'Des pratiques venues d’Asie, d’Inde et d’Hawaï.' },
   { id: 'bebe', label: 'Bébé', blurb: 'Des gestes doux pour les tout-petits.' },
 ];
 
@@ -26,7 +26,20 @@ export const TECHNIQUES: Record<TechniqueId, { label: string; definition: string
   percussion: { label: 'Percussion', definition: 'Tapotements rapides et souples, poignets relâchés, uniquement sur les zones musclées.' },
   vibration: { label: 'Vibration', definition: 'Main posée qui tremble finement pour détendre en profondeur.' },
   mobilisation: { label: 'Mobilisation', definition: 'Mouvement doux d’un membre, guidé par vos mains, sans forcer.' },
+  acupression: { label: 'Acupression', definition: 'Appui perpendiculaire du pouce ou de la paume sur un point, tenu le temps d’une expiration, puis relâché.' },
+  drainage: { label: 'Drainage', definition: 'Pompages et cercles très légers et lents, toujours dirigés vers le haut de la jambe.' },
+  etirement: { label: 'Étirement', definition: 'Les mains s’écartent pour allonger un muscle, sans à-coup, jusqu’à une légère tension.' },
+  'palper-rouler': { label: 'Palper-rouler', definition: 'Un pli de peau pincé entre pouces et doigts roule en avançant, comme une vague.' },
+  'glisse-profond': { label: 'Glissé profond', definition: 'Glissé très lent de l’avant-bras ou du poing, qui suit le muscle dans sa longueur avec un appui marqué.' },
+  roulement: { label: 'Roulement', definition: 'Le dos de la main, poing souple, roule d’avant en arrière sur le muscle sans glisser sur la peau.' },
+  balancement: { label: 'Bercement', definition: 'Mains posées, vous balancez doucement le corps d’un côté à l’autre, en rythme.' },
 };
+
+export const LEVELS: { id: Level; blurb: string }[] = [
+  { id: 'Débutant', blurb: 'Des gestes simples pour se lancer : 15 à 25 min, 10 à 15 min pour bébé.' },
+  { id: 'Intermédiaire', blurb: 'Des enchaînements plus riches : 25 à 45 min, 20 min pour bébé.' },
+  { id: 'Expérimenté', blurb: 'Des protocoles complets, de 45 min à plus d’une heure.' },
+];
 
 export const PRESSURE_LABEL = { 1: 'Légère', 2: 'Moyenne', 3: 'Appuyée' } as const;
 
@@ -91,5 +104,16 @@ export const SOURCES: { label: string; url: string }[] = [
   { label: 'Université de Fribourg — Massage et récupération après l’effort (travail de bachelor)', url: 'https://folia.unifr.ch/documents/315470/files/TB_Physio_6_Bennett_Warynski.pdf' },
   { label: 'Integrative Healthcare — When massage should be avoided', url: 'https://integrativehealthcare.org/mt/13-instances-when-massage-should-be-avoided' },
   { label: 'Wikipédia — Abhyanga', url: 'https://en.wikipedia.org/wiki/Abhyanga' },
+  { label: 'Wikipédia — Shiatsu', url: 'https://fr.wikipedia.org/wiki/Shiatsu' },
+  { label: 'Wikipédia — Anma (amma)', url: 'https://fr.wikipedia.org/wiki/Anma' },
+  { label: 'Wikipédia — Tui na', url: 'https://en.wikipedia.org/wiki/Tui_na' },
+  { label: 'Wikipédia — Lomilomi', url: 'https://en.wikipedia.org/wiki/Lomilomi_massage' },
+  { label: 'Wikipédia — Massage thaï', url: 'https://en.wikipedia.org/wiki/Thai_massage' },
+  { label: 'Wikipédia — Réflexologie', url: 'https://fr.wikipedia.org/wiki/R%C3%A9flexologie' },
+  { label: 'Wikipédia — Drainage lymphatique manuel', url: 'https://fr.wikipedia.org/wiki/Drainage_lymphatique_manuel' },
+  { label: 'Wikipédia — Points gâchettes myofasciaux', url: 'https://en.wikipedia.org/wiki/Myofascial_trigger_point' },
+  { label: 'Wikipédia — Deep tissue', url: 'https://en.wikipedia.org/wiki/Deep_tissue_massage' },
+  { label: 'Wikipédia — Massage indien de la tête', url: 'https://en.wikipedia.org/wiki/Indian_head_massage' },
+  { label: 'Wikipédia — Frédérick Leboyer (Shantala, 1976)', url: 'https://fr.wikipedia.org/wiki/Fr%C3%A9d%C3%A9rick_Leboyer' },
   { label: 'Lemur Gosh, « Massage Relaxant Professionnel » (2023) — ambiance, huiles, pierres', url: '' },
 ];

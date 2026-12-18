@@ -6,6 +6,8 @@ import { durationLabel } from '../data/massages';
 import type { Massage } from '../data/types';
 import { goBack, navigate } from '../lib/router';
 import { markDone, usePrefs } from '../lib/store';
+import { contactFor, CONTACT_LABEL } from '../player/Hand';
+import { HandGlyph } from '../player/HandGlyph';
 import { Stage } from '../player/Stage';
 import { usePlayer } from '../player/usePlayer';
 import { Wheel, type WheelMode } from '../player/Wheel';
@@ -27,6 +29,7 @@ export function Player({ m }: { m: Massage }) {
   const p = usePlayer(m, { vibrate: prefs.vibrate, keepAwake: prefs.keepAwake, onDone });
   const [mode, setMode] = useState<WheelMode>('step');
   const { step, index, status } = p;
+  const contact = contactFor(step.hands);
   const last = m.steps.length - 1;
   const running = status === 'playing';
   const upcoming = index < last && running && p.stepRemaining <= 5 ? m.steps[index + 1] : null;
@@ -62,6 +65,10 @@ export function Player({ m }: { m: Massage }) {
           <span className="stage-chip" aria-label={`Pression ${PRESSURE_LABEL[step.pressure].toLowerCase()}`}>
             <Pressure level={step.pressure} />
             {PRESSURE_LABEL[step.pressure]}
+          </span>
+          <span className="stage-chip" aria-label={`Avec : ${CONTACT_LABEL[contact].toLowerCase()}`}>
+            <HandGlyph contact={contact} />
+            {CONTACT_LABEL[contact]}
           </span>
         </div>
 

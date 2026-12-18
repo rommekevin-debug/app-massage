@@ -566,30 +566,6 @@ a {
   gap: 12px;
 }
 
-.bodymap {
-  position: relative;
-  overflow: hidden;
-  padding: 10px 0 0;
-  background: var(--stage);
-}
-
-.bodymap svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: min(72vh, 620px);
-}
-
-.bodymap .hint {
-  position: absolute;
-  left: 16px;
-  top: 14px;
-  max-width: 44%;
-  font-size: 13px;
-  line-height: 1.35;
-  color: var(--muted);
-}
-
 .zone-hit {
   cursor: pointer;
   outline: none;
@@ -1626,13 +1602,6 @@ a {
   margin-top: 8px;
 }
 
-.bodymap .hint {
-  position: static;
-  max-width: none;
-  padding: 6px 20px 0;
-  text-align: center;
-}
-
 .hero-stage,
 .stage-fill,
 .onb-stage {
@@ -1653,7 +1622,7 @@ a {
 .welcome {
   position: relative;
   display: grid;
-  grid-template-areas: 'bar' 'text' 'visual' 'actions';
+  grid-template-areas: 'bar' 'text' 'actions' 'map';
   gap: 18px;
   margin: calc(-18px - var(--safe-t)) calc(-1 * var(--pad)) 6px;
   padding: calc(var(--safe-t) + 12px) var(--pad) 22px;
@@ -1705,103 +1674,27 @@ a {
   color: var(--accent);
 }
 
-.welcome-visual {
-  grid-area: visual;
-  position: relative;
-  height: clamp(320px, 78vw, 460px);
+.welcome-map {
+  grid-area: map;
+  margin: 0 calc(-1 * var(--pad) + 6px);
 }
 
-.welcome-visual > .halo {
-  position: absolute;
-  left: 50%;
-  top: 44%;
-  width: min(92%, 440px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--soft), transparent 68%);
-  transform: translate(-50%, -50%);
+.welcome-map .hint {
+  padding: 0 20px 4px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--muted);
 }
 
-.welcome-visual .hero-stage {
-  bottom: 56px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
-  mask-image: linear-gradient(to bottom, #000 80%, transparent);
-}
-
-.welcome-pick {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: 440px;
-  margin-inline: auto;
-  padding: 12px 12px 12px 18px;
-  border: 0;
-  border-radius: 24px;
-  text-align: left;
-  background: color-mix(in srgb, var(--surface) 84%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
-  box-shadow: inset 0 1px 0 var(--hi), var(--sh-lg);
-  transition: transform 0.35s var(--ease);
-}
-
-.welcome-pick:active {
-  transform: scale(0.97);
-}
-
-.welcome-pick .meta {
-  margin-top: 4px;
-}
-
-.welcome-pick .go {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  color: var(--on);
-  background: radial-gradient(circle at 35% 25%, var(--accent2), var(--accent) 60%, var(--deep));
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 12px 22px -10px var(--glow), 0 0 0 5px var(--soft);
-  transition: transform 0.35s var(--ease);
-}
-
-@media (hover: hover) {
-  .welcome-pick:hover .go {
-    transform: scale(1.08);
-  }
+.welcome-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(70vh, 640px);
 }
 
 .welcome-actions {
   grid-area: actions;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.welcome-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.welcome-buttons .btn {
-  flex: 1 1 auto;
-  padding: 0 22px;
-  white-space: nowrap;
-}
-
-.home-grid {
-  display: grid;
-  gap: 22px;
-}
-
-#carte {
-  scroll-margin-top: calc(var(--safe-t) + 12px);
 }
 
 /* ---------- Écrans larges : tablette, téléphone pliant ouvert, ordinateur ---------- */
@@ -1810,7 +1703,7 @@ a {
   .welcome {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: auto 1fr auto;
-    grid-template-areas: 'bar bar' 'text visual' 'actions visual';
+    grid-template-areas: 'bar bar' 'text map' 'actions map';
     column-gap: clamp(24px, 4vw, 56px);
     margin: 0 0 10px;
     padding: 22px clamp(24px, 3.5vw, 48px) 30px;
@@ -1829,18 +1722,12 @@ a {
   }
 
   .welcome-actions {
+    align-self: start;
     max-width: 460px;
   }
 
-  .welcome-visual {
-    height: auto;
-    min-height: 460px;
-  }
-
-  .home-grid {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    align-items: start;
-    gap: 28px;
+  .welcome-map {
+    margin: 0;
   }
 
   .hero {
@@ -1980,5 +1867,70 @@ a {
 
   .slide-text {
     min-height: 0;
+  }
+}
+
+/* ---------- Niveaux ---------- */
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chip.soft {
+  height: 36px;
+  font-size: 13.5px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.chip.soft.on {
+  color: var(--on);
+  background: linear-gradient(180deg, var(--accent2), var(--accent));
+  box-shadow: 0 8px 16px -8px var(--glow);
+}
+
+.level-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+
+.level-bars span {
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.28;
+}
+
+.level-bars span.on {
+  opacity: 1;
+}
+
+.chip:not(.on) .level-bars span.on,
+.meta .level-bars span.on {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.level-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+}
+
+/* Tablette en portrait : la carte du corps garde toute la largeur pour que ses étiquettes restent lisibles. */
+@media (min-width: 760px) and (max-width: 959px) {
+  .welcome {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: 'bar' 'text' 'actions' 'map';
+  }
+
+  .welcome-map svg {
+    max-height: min(62vh, 640px);
   }
 }

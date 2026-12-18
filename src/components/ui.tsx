@@ -1,4 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
+import { LEVELS } from '../data/catalog';
+import type { Level } from '../data/types';
 import { Icon, type IconName } from './Icon';
 
 interface SegmentedProps<T extends string> {
@@ -69,6 +71,18 @@ export function Pressure({ level }: { level: 1 | 2 | 3 }) {
     <span className="pressure" aria-hidden="true">
       {[1, 2, 3].map((n) => (
         <i key={n} className={n <= level ? 'on' : undefined} />
+      ))}
+    </span>
+  );
+}
+
+/** Une, deux ou trois barres selon le niveau. */
+export function LevelBars({ level }: { level: Level }) {
+  const n = LEVELS.findIndex((l) => l.id === level) + 1;
+  return (
+    <span className="level-bars" aria-hidden="true">
+      {[1, 2, 3].map((i) => (
+        <span key={i} className={i <= n ? 'on' : undefined} style={{ height: 4 + i * 3 }} />
       ))}
     </span>
   );

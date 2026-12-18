@@ -5,7 +5,23 @@ import { pointAt, samplePath } from '../player/path';
 import { BODY_ZONES, TECHNIQUES } from './catalog';
 import { MASSAGES, durationLabel, totalSeconds } from './massages';
 
+/** Fourchettes de durée par niveau, en minutes (voir Level dans types.ts). */
+const MINUTES = { Débutant: [15, 25], Intermédiaire: [25, 45], Expérimenté: [45, 80] } as const;
+const BABY_MINUTES = { Débutant: [10, 15], Intermédiaire: [15, 25], Expérimenté: [15, 25] } as const;
+
 describe('catalogue', () => {
+  it('propose les trois niveaux, en nombre', () => {
+    expect(MASSAGES.length).toBeGreaterThanOrEqual(30);
+    for (const l of ['Débutant', 'Intermédiaire', 'Expérimenté'] as const) expect(MASSAGES.filter((m) => m.level === l).length, l).toBeGreaterThanOrEqual(6);
+  });
+
+  it('n’a pas deux fois le même nom ni la même accroche', () => {
+    for (const k of ['name', 'short', 'intro'] as const) {
+      const v = MASSAGES.map((m) => m[k]);
+      expect(new Set(v).size, k).toBe(v.length);
+    }
+  });
+
   it('a des identifiants uniques', () => {
     const ids = MASSAGES.map((m) => m.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -19,8 +35,9 @@ describe('catalogue', () => {
     const titles = m.steps.map((s) => s.title);
     expect(new Set(titles).size, 'titres d’étapes en double').toBe(titles.length);
     expect(m.steps.length).toBeGreaterThanOrEqual(5);
-    expect(totalSeconds(m)).toBeGreaterThanOrEqual(5 * 60);
-    expect(totalSeconds(m)).toBeLessThanOrEqual(20 * 60);
+    const [min, max] = m.audience.includes('bebe') ? BABY_MINUTES[m.level] : MINUTES[m.level];
+    expect(totalSeconds(m) / 60, 'durée hors de la fourchette du niveau').toBeGreaterThanOrEqual(min);
+    expect(totalSeconds(m) / 60, 'durée hors de la fourchette du niveau').toBeLessThanOrEqual(max);
     const [W, H] = VIEWBOX[m.figure];
     for (const s of m.steps) {
       expect(TECHNIQUES[s.technique], s.title).toBeDefined();
@@ -86,5 +103,6 @@ describe('outils', () => {
   it('formate les durées', () => {
     expect(durationLabel(900)).toBe('15 min');
     expect(durationLabel(435)).toBe('7 min 15');
+    expect(durationLabel(3900)).toBe('1 h 05');
   });
 });

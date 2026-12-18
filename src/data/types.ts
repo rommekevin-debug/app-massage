@@ -31,7 +31,14 @@ export type TechniqueId =
   | 'pression'
   | 'percussion'
   | 'vibration'
-  | 'mobilisation';
+  | 'mobilisation'
+  | 'acupression'
+  | 'drainage'
+  | 'etirement'
+  | 'palper-rouler'
+  | 'glisse-profond'
+  | 'roulement'
+  | 'balancement';
 
 /** Cadre de la « caméra » : x, y, largeur, hauteur dans le repère de la figure. */
 export type Camera = readonly [number, number, number, number];
@@ -74,6 +81,9 @@ export interface Step {
   strokes?: Stroke[];
 }
 
+/** Niveau de la personne qui masse. Règle les durées : 15 à 25 min, 25 à 45 min, 45 à 80 min (bébé : 10 à 25 min). */
+export type Level = 'Débutant' | 'Intermédiaire' | 'Expérimenté';
+
 export interface Massage {
   id: string;
   name: string;
@@ -83,7 +93,7 @@ export interface Massage {
   audience: Audience[];
   figure: FigureKind;
   bodyZones: BodyZoneId[];
-  level: 'Débutant' | 'Intermédiaire';
+  level: Level;
   position: string;
   intro: string;
   origin?: string;

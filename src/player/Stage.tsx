@@ -3,7 +3,7 @@ import type { Camera, FigureKind, Stroke, Zone } from '../data/types';
 import { Figure, type Gender } from '../figures/Figure';
 import { mirrorPath } from '../figures/geometry';
 import { warpCam, warpFor, warpStroke, warpZone } from '../figures/warp';
-import { baseAngle, Hand, HandShadowDef, handScale, isRightHand, poseFor, type HandPose } from './Hand';
+import { baseAngle, contactFor, Hand, HandShadowDef, handScale, isRightHand, poseFor, spotsFor, type Contact, type HandPose } from './Hand';
 import { pointAt, samplePath } from './path';
 
 /*
@@ -69,7 +69,8 @@ export function Stage({ kind, gender, cam: rawCam, zones: rawZones, strokes: raw
       strokes: (rawStrokes ?? []).map((st) => warpStroke(w, st)),
     };
   }, [kind, gender, rawCam, rawZones, rawStrokes]);
-  const hand: HandCtx = { scale: handScale(kind, gender), base: (x, y) => baseAngle(kind, x, y), shadowId };
+  const contact = contactFor(hands);
+  const hand: HandCtx = { scale: handScale(kind, gender), base: (x, y) => baseAngle(kind, x, y), shadowId, contact };
   const [ready, setReady] = useState(false);
   useLayoutEffect(() => {
     if (!size || ready) return;
@@ -113,7 +114,7 @@ export function Stage({ kind, gender, cam: rawCam, zones: rawZones, strokes: raw
                 return (
                   o > 0 && (
                     <g key={`t${i}`} opacity={o}>
-                      <StrokeTouch stroke={st} u={u} t={t} pose={poseFor(st, hands)} hand={hand} index={i} />
+                      <StrokeTouch stroke={st} u={u} t={t} pose={poseFor(st, contact)} hand={hand} index={i} />
                     </g>
                   )
                 );
@@ -213,6 +214,7 @@ interface HandCtx {
   /** Orientation de repos des doigts en un point. */
   base: (x: number, y: number) => number;
   shadowId: string;
+  contact: Contact;
 }
 
 const wrap = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180;
@@ -281,13 +283,14 @@ interface TouchProps {
 function StrokeTouch({ stroke: st, u, t, pose, hand, index }: TouchProps) {
   const c = cycleOf(st);
   const ph = (((t % c) + c) % c) / c;
-  const { scale, base, shadowId } = hand;
+  const { scale, base, shadowId, contact } = hand;
   const h = (p: { key: number | string; x: number; y: number; angle?: number; lift?: number; press?: number; opacity?: number; pose?: HandPose; side?: boolean }) => {
     const angle = p.angle ?? base(p.x, p.y);
     return (
       <Hand
         key={p.key}
         pose={p.pose ?? pose}
+        spots={spotsFor(contact, p.pose ?? pose)}
         x={p.x}
         y={p.y}
         angle={angle}
