@@ -8,9 +8,6 @@ import { MASSAGES } from '../data/massages';
 import type { BodyZoneId } from '../data/types';
 import { navigate } from '../lib/router';
 import { setPrefs, usePrefs } from '../lib/store';
-import { greeting } from '../lib/time';
-
-const today = () => new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
 export function Home() {
   const { audience } = usePrefs();
@@ -30,9 +27,12 @@ export function Home() {
         <div className="stack">
           <section className="welcome" aria-labelledby="welcome-title">
             <div className="welcome-bar">
-              <span className="brand">
-                <Logo size={30} />
-                Paume
+              <span className="brand big" aria-label="Paume">
+                <Logo size={42} />
+                <span aria-hidden="true">
+                  {/* P penché comme celui du logo, rapproché du « a ». */}
+                  <span className="brand-p">P</span>aume
+                </span>
               </span>
               <button type="button" className="link-btn row" style={{ gap: 6 }} onClick={() => navigate('/securite')}>
                 <Icon name="shield" size={18} />
@@ -41,9 +41,6 @@ export function Home() {
             </div>
 
             <div className="welcome-text">
-              <p className="eyebrow">
-                {greeting()} · {today()}
-              </p>
               <h1 id="welcome-title" className="welcome-title">
                 Le bon geste, <span className="accent">au&nbsp;bon&nbsp;endroit.</span>
               </h1>

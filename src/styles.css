@@ -1077,6 +1077,19 @@ a {
   letter-spacing: -0.02em;
 }
 
+/* Accueil : nom en grand, P penché de -14° comme dans le logo, rapproché du « a ». */
+.brand.big {
+  gap: 12px;
+  font-size: 30px;
+}
+
+.brand-p {
+  display: inline-block;
+  margin-right: -4px;
+  transform: rotate(-14deg);
+  transform-origin: 50% 85%;
+}
+
 .pager {
   flex: 1;
   display: flex;
