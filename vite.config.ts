@@ -28,7 +28,8 @@ export default defineConfig({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'] },
+      // Nouvelle version activée dès qu'elle est téléchargée (sinon elle attend que l'appli soit entièrement fermée).
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'], skipWaiting: true, clientsClaim: true, cleanupOutdatedCaches: true },
     }),
   ],
 });
