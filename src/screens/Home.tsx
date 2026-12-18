@@ -39,7 +39,7 @@ export function Home() {
 
             <div className="welcome-text">
               <h1 id="welcome-title" className="welcome-title">
-                Le bon geste, <span className="accent">au&nbsp;bon&nbsp;endroit.</span>
+                Choisis une zone à masser, <span className="accent">laisse-toi&nbsp;guider.</span>
               </h1>
             </div>
 
@@ -48,7 +48,6 @@ export function Home() {
             </div>
 
             <div className="welcome-map" aria-label="Carte du corps">
-              <p className="hint">Touchez une zone pour voir les massages adaptés.</p>
               <BodyMap audience={audience} selected={zone} counts={counts} onSelect={setZone} />
             </div>
           </section>
