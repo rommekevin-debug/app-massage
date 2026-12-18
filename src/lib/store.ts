@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import type { ComposeParams } from '../data/composer';
 import type { Audience } from '../data/types';
 
 export type ThemePref = 'auto' | 'light' | 'dark';
@@ -12,10 +13,12 @@ export interface Prefs {
   keepAwake: boolean;
   /** Nombre de fois où chaque massage a été suivi jusqu'au bout. */
   done: Record<string, number>;
+  /** Derniers réglages du composeur (durée, zones, intensité, variante). */
+  compose: ComposeParams | null;
 }
 
 const KEY = 'paume.prefs.v1';
-const DEFAULTS: Prefs = { onboarded: false, audience: 'elle', favorites: [], theme: 'auto', vibrate: true, keepAwake: true, done: {} };
+const DEFAULTS: Prefs = { onboarded: false, audience: 'elle', favorites: [], theme: 'auto', vibrate: true, keepAwake: true, done: {}, compose: null };
 
 function load(): Prefs {
   try {

@@ -4,6 +4,7 @@ import { Icon, type IconName } from './Icon';
 const TABS: { path: string; label: string; icon: IconName }[] = [
   { path: '/', label: 'Accueil', icon: 'home' },
   { path: '/massages', label: 'Massages', icon: 'grid' },
+  { path: '/composer', label: 'Composer', icon: 'sparkle' },
   { path: '/favoris', label: 'Favoris', icon: 'heart' },
   { path: '/reglages', label: 'Réglages', icon: 'sliders' },
 ];

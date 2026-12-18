@@ -4,7 +4,8 @@ import { Preview } from '../components/Preview';
 import { Bullets, Pressure } from '../components/ui';
 import { PRESSURE_LABEL, TECHNIQUES, categoryLabel } from '../data/catalog';
 import { durationLabel, totalSeconds } from '../data/massages';
-import type { Massage, TechniqueId } from '../data/types';
+import { phasesOf } from '../data/passages';
+import type { Massage, Step, TechniqueId } from '../data/types';
 import { goBack, navigate } from '../lib/router';
 import { toggleFavorite, usePrefs } from '../lib/store';
 import { clock } from '../lib/time';
@@ -17,6 +18,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
     </section>
   );
 }
+
+/** Nombre de passages d'une étape longue (voir data/passages.ts). */
+const passes = (s: Step) => phasesOf(s).filter((p) => !p.label).length;
 
 export function Detail({ m }: { m: Massage }) {
   const { favorites, audience } = usePrefs();
@@ -128,7 +132,10 @@ export function Detail({ m }: { m: Massage }) {
                   <span className="step-num">{i + 1}</span>
                   <span>
                     <span style={{ display: 'block', fontWeight: 600 }}>{s.title}</span>
-                    <span className="small muted">{TECHNIQUES[s.technique].label}</span>
+                    <span className="small muted">
+                      {TECHNIQUES[s.technique].label}
+                      {passes(s) > 1 && ` · en ${passes(s)} passages`}
+                    </span>
                   </span>
                   <span className="small faint" style={{ fontVariantNumeric: 'tabular-nums' }}>
                     {clock(s.seconds)}

@@ -4,6 +4,8 @@ import { warpFor, warpPath } from '../figures/warp';
 import { pointAt, samplePath } from '../player/path';
 import { BODY_ZONES, TECHNIQUES } from './catalog';
 import { MASSAGES, durationLabel, totalSeconds } from './massages';
+import { WHOLE, phasesOf } from './passages';
+import { DEFAULT_CYCLE, cadenceRange } from './rythmes';
 
 /** Fourchettes de durée par niveau, en minutes (voir Level dans types.ts). */
 const MINUTES = { Débutant: [15, 25], Intermédiaire: [25, 45], Expérimenté: [45, 80] } as const;
@@ -54,6 +56,33 @@ describe('catalogue', () => {
       }
       for (const z of s.zones ?? []) expect(z.x >= x && z.x <= x + w && z.y >= y && z.y <= y + h, `zone hors cadre : ${s.title}`).toBe(true);
     }
+  });
+});
+
+describe('rythme des gestes (voir rythmes.ts et passages.ts)', () => {
+  it.each(MASSAGES.map((m) => [m.id, m] as const))('%s : cadences dans les fourchettes publiées', (_, m) => {
+    for (const s of m.steps) {
+      for (const ph of phasesOf(s)) {
+        for (const k of ph.strokes ?? []) {
+          const r = cadenceRange(ph.technique, k.kind);
+          if (!r) continue;
+          const c = k.cycle ?? DEFAULT_CYCLE[k.kind];
+          expect(c >= r[0] && c <= r[1], `${s.title} (${ph.technique}, ${k.kind}) : ${c} s hors de [${r[0]}, ${r[1]}]`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it.each(MASSAGES.map((m) => [m.id, m] as const))('%s : aucun passage de plus de 2 min 30', (_, m) => {
+    for (const s of m.steps) for (const ph of phasesOf(s)) if (!/posée?s?\b/i.test(s.hands) && !WHOLE.includes(s.technique)) expect(ph.seconds, s.title).toBeLessThanOrEqual(150);
+  });
+
+  it('découpe une étape longue en passages séparés par une liaison', () => {
+    const step = MASSAGES.flatMap((m) => m.steps).find((s) => s.seconds === 360 && s.technique === 'petrissage')!;
+    const ph = phasesOf(step);
+    expect(ph.map((p) => p.label ?? 'passage')).toEqual(['passage', 'Effleurage de liaison', 'passage', 'Effleurage de liaison', 'passage']);
+    expect(ph.reduce((a, p) => a + p.seconds, 0)).toBeCloseTo(360);
+    expect(ph[4].at + ph[4].seconds).toBeCloseTo(360);
   });
 });
 

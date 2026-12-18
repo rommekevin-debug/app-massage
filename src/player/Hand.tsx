@@ -17,7 +17,7 @@ type Sprite = {
   at: readonly [number, number];
 };
 const SPRITES: Record<HandPose, Sprite> = {
-  flat: { img: 'flat', box: [68.8, 46, 64, 142], at: [116, 112] },
+  flat: { img: 'flat', box: [67.2, 47.5, 65.2, 140.5], at: [116, 112] },
   thumb: { img: 'thumb', box: [73, 73, 84, 115], at: [154.3, 116.3] },
   tips: { img: 'tips', box: [72.8, 71.5, 58.8, 116.5], at: [121.5, 79.2] },
   open: { img: 'open', box: [71, 53.2, 81.8, 134.8], at: [130.2, 80.9] },
@@ -173,8 +173,8 @@ export function Hand({ pose, x, y, angle, right, scale, lift = 0, press = 0, opa
   const off = scale * (5 + lift * 16);
   const t = (sx: number, sy: number) => `translate(${x + sx} ${y + sy}) rotate(${angle}) scale(${right ? -k : k} ${k}) translate(${-sp.at[0]} ${-sp.at[1]})`;
   const img = <image href={src(sp.img)} x={bx} y={by} width={bw} height={bh} preserveAspectRatio="none" />;
-  // La zone de contact s'allume quand la main appuie et s'éteint quand elle se lève.
-  const glow = Math.max(0, Math.min(1, 0.8 + press * 0.2 - lift * 0.75));
+  // La zone de contact, discrète, se renforce quand la main appuie et s'éteint quand elle se lève.
+  const glow = Math.max(0, Math.min(1, (0.42 + press * 0.4) * (1 - lift)));
   return (
     <g opacity={opacity} className="hand">
       <g transform={t(off * 0.55, off)} filter={`url(#${shadowId})`} opacity={0.55 - lift * 0.25}>
@@ -204,8 +204,8 @@ export function HandShadowDef({ id }: { id: string }) {
   return (
     <>
       <radialGradient id={`${id}-spot`}>
-        <stop offset="0" stopColor="var(--accent2)" stopOpacity="1" />
-        <stop offset=".55" stopColor="var(--accent)" stopOpacity=".75" />
+        <stop offset="0" stopColor="var(--accent2)" stopOpacity=".85" />
+        <stop offset=".5" stopColor="var(--accent)" stopOpacity=".45" />
         <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
       </radialGradient>
       <filter id={id} x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">

@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Camera, FigureKind, Stroke, Zone } from '../data/types';
 import { Figure, type Gender } from '../figures/Figure';
+import { DEFAULT_CYCLE } from '../data/rythmes';
 import { mirrorPath } from '../figures/geometry';
 import { warpCam, warpFor, warpStroke, warpZone } from '../figures/warp';
 import { baseAngle, contactFor, Hand, HandShadowDef, handScale, isRightHand, poseFor, spotsFor, type Contact, type HandPose } from './Hand';
@@ -13,7 +14,6 @@ import { pointAt, samplePath } from './path';
  * Le temps `t` (secondes depuis le début de l'étape) est fourni par le lecteur : la pause fige tout.
  */
 
-const DEFAULT_CYCLE: Record<Stroke['kind'], number> = { glide: 3, circle: 2, knead: 1.6, press: 3, tap: 0.42, vibrate: 1, hold: 4 };
 
 const TAU = Math.PI * 2;
 const ease = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * x);
@@ -114,7 +114,7 @@ export function Stage({ kind, gender, cam: rawCam, zones: rawZones, strokes: raw
                 return (
                   o > 0 && (
                     <g key={`t${i}`} opacity={o}>
-                      <StrokeTouch stroke={st} u={u} t={t} pose={poseFor(st, contact)} hand={hand} index={i} />
+                      <StrokeTouch stroke={st} u={u} t={t} pose={poseFor(st, contact)} hand={hand} index={i} land={landing(t)} />
                     </g>
                   )
                 );
@@ -143,6 +143,9 @@ function ZoneMark({ zone, u }: { zone: Zone; u: number }) {
 
 const cycleOf = (st: Stroke) => st.cycle ?? DEFAULT_CYCLE[st.kind];
 
+/** Au début d'un geste, les mains descendent se poser au lieu d'apparaître d'un coup (0 : en l'air, 1 : posées). */
+const landing = (t: number) => (t <= 0 ? 1 : smooth(0, 0.7, t));
+
 /** Tracé du geste : chemin en pointillés avec flèche, cercle de friction, axe de pétrissage. */
 function StrokeGuide({ stroke: st, u, t }: { stroke: Stroke; u: number; t: number }) {
   const dash = `${4 * u} ${5 * u}`;
@@ -160,13 +163,13 @@ function StrokeGuide({ stroke: st, u, t }: { stroke: Stroke; u: number; t: numbe
           const k = 5 * u;
           return (
             <g key={i}>
-              <path d={d} {...common} strokeOpacity={0.45} strokeDasharray={dash} />
-              <path d={d} {...common} strokeWidth={3 * u} strokeOpacity={0.85 * prog.alpha} pathLength={1} strokeDasharray={`${prog.f} 1`} />
+              <path d={d} {...common} strokeOpacity={0.3} strokeDasharray={dash} />
+              <path d={d} {...common} strokeWidth={2.4 * u} strokeOpacity={0.6 * prog.trail} pathLength={1} strokeDasharray={`${prog.f} 1`} />
               {!sp.closed && (
                 <path
                   d={`M${end.x - k * Math.cos(a - 0.5)} ${end.y - k * Math.sin(a - 0.5)} L${end.x} ${end.y} L${end.x - k * Math.cos(a + 0.5)} ${end.y - k * Math.sin(a + 0.5)}`}
                   {...common}
-                  strokeOpacity={0.6}
+                  strokeOpacity={0.45}
                   strokeLinejoin="round"
                 />
               )}
@@ -178,11 +181,20 @@ function StrokeGuide({ stroke: st, u, t }: { stroke: Stroke; u: number; t: numbe
   }
   if (st.kind === 'circle') {
     const at = st.mirror ? [st.x, mx(st.x)] : [st.x];
+    const k = Math.min(4 * u, st.r * 0.6);
     return (
       <>
-        {at.map((x, i) => (
-          <circle key={i} cx={x} cy={st.y} r={st.r} {...common} strokeOpacity={0.5} strokeDasharray={dash} />
-        ))}
+        {at.map((x, i) => {
+          // Petite flèche en haut du cercle : sens de rotation (les deux mains tournent en miroir).
+          const s = (st.ccw ? -1 : 1) * (i === 0 ? 1 : -1);
+          const ty = st.y - st.r;
+          return (
+            <g key={i}>
+              <circle cx={x} cy={st.y} r={st.r} {...common} strokeOpacity={0.4} strokeDasharray={dash} />
+              <path d={`M${x - s * k * 0.2} ${ty - k * 0.7} L${x + s * k * 0.8} ${ty} L${x - s * k * 0.2} ${ty + k * 0.7}`} {...common} strokeOpacity={0.6} strokeLinejoin="round" />
+            </g>
+          );
+        })}
       </>
     );
   }
@@ -192,7 +204,7 @@ function StrokeGuide({ stroke: st, u, t }: { stroke: Stroke; u: number; t: numbe
     return (
       <>
         {at.map((x, i) => (
-          <path key={i} d={`M${x - r} ${st.y} L${x + r} ${st.y}`} {...common} strokeOpacity={0.4} strokeDasharray={dash} />
+          <path key={i} d={`M${x - r} ${st.y} L${x + r} ${st.y}`} {...common} strokeOpacity={0.3} strokeDasharray={dash} />
         ))}
       </>
     );
@@ -200,13 +212,18 @@ function StrokeGuide({ stroke: st, u, t }: { stroke: Stroke; u: number; t: numbe
   return null;
 }
 
-/** Avancement d'un glissé : aller lent, puis main levée qui revient au départ (sauf boucle fermée). */
+/**
+ * Avancement d'un glissé. Boucle fermée : la main ne quitte pas la peau. Tracé ouvert : aller appuyé et régulier,
+ * puis la main se soulève à peine et revient au départ en effleurant, plus vite (environ un quart du cycle).
+ * `lift` : hauteur de la main (0 posée, 1 levée) ; `trail` : visibilité du trait parcouru.
+ */
 function glideProgress(t: number, cycle: number, closed: boolean) {
   const p = (((t % cycle) + cycle) % cycle) / cycle;
-  if (closed) return { f: ease(p) * 0.15 + p * 0.85, alpha: 1 };
-  const go = 0.82;
-  if (p < go) return { f: ease(p / go), alpha: Math.min(1, p / 0.06) };
-  return { f: 1, alpha: Math.max(0, 1 - (p - go) / (1 - go)) };
+  if (closed) return { f: ease(p) * 0.15 + p * 0.85, lift: 0, trail: 1 };
+  const go = 0.76;
+  if (p < go) return { f: ease(p / go), lift: 0, trail: 1 };
+  const r = (p - go) / (1 - go);
+  return { f: 1 - ease(r), lift: Math.sin(Math.PI * r) * 0.7, trail: 1 - smooth(0, 0.5, r) };
 }
 
 interface HandCtx {
@@ -278,14 +295,17 @@ interface TouchProps {
   pose: HandPose;
   hand: HandCtx;
   index: number;
+  /** 0 : mains en l'air, 1 : posées (voir landing). */
+  land: number;
 }
 
-function StrokeTouch({ stroke: st, u, t, pose, hand, index }: TouchProps) {
+function StrokeTouch({ stroke: st, u, t, pose, hand, index, land }: TouchProps) {
   const c = cycleOf(st);
   const ph = (((t % c) + c) % c) / c;
   const { scale, base, shadowId, contact } = hand;
   const h = (p: { key: number | string; x: number; y: number; angle?: number; lift?: number; press?: number; opacity?: number; pose?: HandPose; side?: boolean }) => {
     const angle = p.angle ?? base(p.x, p.y);
+    const lift = Math.min(1, (p.lift ?? 0) + (1 - land));
     return (
       <Hand
         key={p.key}
@@ -296,9 +316,9 @@ function StrokeTouch({ stroke: st, u, t, pose, hand, index }: TouchProps) {
         angle={angle}
         right={isRightHand(p.x, angle, p.side ?? index % 2 === 1)}
         scale={scale}
-        lift={p.lift}
-        press={p.press}
-        opacity={p.opacity}
+        lift={lift}
+        press={(p.press ?? 0) * land}
+        opacity={(p.opacity ?? 1) * (0.35 + 0.65 * land)}
         shadowId={shadowId}
       />
     );
@@ -313,9 +333,10 @@ function StrokeTouch({ stroke: st, u, t, pose, hand, index }: TouchProps) {
         {paths.map((d, i) => {
           const sp = samplePath(d);
           const pt = pointAt(sp, prog.f);
-          const a = pointAt(sp, Math.max(0, prog.f - 0.04));
-          const b = pointAt(sp, Math.min(1, prog.f + 0.04));
-          return h({ key: i, x: pt.x, y: pt.y, angle: glideAngle(base(pt.x, pt.y), pose, closed, a, b), lift: 1 - prog.alpha, opacity: 0.25 + 0.75 * prog.alpha, side: i === 1 });
+          // Tangente prise sur une fenêtre assez large : la main tourne avec souplesse, sans à-coups.
+          const a = pointAt(sp, Math.max(0, prog.f - 0.08));
+          const b = pointAt(sp, Math.min(1, prog.f + 0.08));
+          return h({ key: i, x: pt.x, y: pt.y, angle: glideAngle(base(pt.x, pt.y), pose, closed, a, b), lift: prog.lift, opacity: 1 - prog.lift * 0.35, side: i === 1 });
         })}
       </>
     );
@@ -347,8 +368,10 @@ function StrokeTouch({ stroke: st, u, t, pose, hand, index }: TouchProps) {
     return (
       <>
         {xs.map((x, i) => {
-          const sx = (i === 0 ? 1 : -1) * r * 0.25 * (1 - grip);
-          const common = { x: x + sx, y: st.y + r * 0.2 * grip, lift: grip * 0.35, side: i === 1 };
+          const side = i === 0 ? 1 : -1;
+          const sx = side * r * 0.25 * (1 - grip);
+          // En saisissant, le poignet pivote légèrement : la main « roule » le muscle vers elle.
+          const common = { x: x + sx, y: st.y + r * 0.2 * grip, angle: base(x, st.y) - side * 8 * grip, lift: grip * 0.3, side: i === 1 };
           return (
             <g key={i}>
               {open > 0 && h({ ...common, key: 'o', pose: 'open', opacity: open })}
@@ -368,7 +391,7 @@ function StrokeTouch({ stroke: st, u, t, pose, hand, index }: TouchProps) {
       <>
         {xs.map((x, i) => (
           <g key={i}>
-            <Ring x={x} y={st.y} r={ring + depth * 6 * u} o={0.25 + 0.55 * depth} u={u} />
+            <Ring x={x} y={st.y} r={ring + depth * 5 * u} o={0.12 + 0.4 * depth} u={u} />
             {h({ key: 'h', x, y: st.y, press: depth, lift: (1 - depth) * 0.25, side: i === 1 })}
           </g>
         ))}

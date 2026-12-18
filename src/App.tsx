@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { Icon } from './components/Icon';
 import { TabBar } from './components/TabBar';
+import { COMPOSE_ID, compose } from './data/composer';
 import { massageById } from './data/massages';
 import { navigate, useRoute } from './lib/router';
 import { usePrefs } from './lib/store';
 import { Catalog } from './screens/Catalog';
+import { Composer } from './screens/Composer';
 import { Detail } from './screens/Detail';
 import { Favorites } from './screens/Favorites';
 import { Home } from './screens/Home';
@@ -50,12 +52,14 @@ function NotFound() {
   );
 }
 
-const TAB_PATHS = ['/', '/massages', '/favoris', '/reglages'];
+const TAB_PATHS = ['/', '/massages', '/composer', '/favoris', '/reglages'];
 
 export function App() {
   useTheme();
-  const { onboarded } = usePrefs();
+  const { onboarded, compose: composeParams } = usePrefs();
   const { path, parts } = useRoute();
+  // Massage composé : recalculé seulement quand ses réglages changent (même variante, même massage).
+  const composed = useMemo(() => (composeParams ? compose(composeParams)?.massage : undefined), [composeParams]);
 
   if (!onboarded) {
     return (
@@ -69,10 +73,12 @@ export function App() {
   const m = parts[1] ? massageById(parts[1]) : undefined;
   if (path === '/') screen = <Home />;
   else if (path === '/massages') screen = <Catalog />;
+  else if (path === '/composer') screen = <Composer />;
   else if (path === '/favoris') screen = <Favorites />;
   else if (path === '/reglages') screen = <Settings />;
   else if (path === '/securite') screen = <Safety />;
   else if (parts[0] === 'massage' && m) screen = <Detail key={m.id} m={m} />;
+  else if (parts[0] === 'lecteur' && parts[1] === COMPOSE_ID && composed) screen = <Player key={`${composed.id}-${composeParams?.seed}`} m={composed} back="/composer" backLabel="Retour au composeur" />;
   else if (parts[0] === 'lecteur' && m) screen = <Player key={m.id} m={m} />;
   else screen = <NotFound />;
 

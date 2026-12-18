@@ -73,6 +73,8 @@ export interface Step {
   cam: Camera;
   zones?: Zone[];
   strokes?: Stroke[];
+  /** Vue propre à l'étape, quand un massage passe d'une vue à l'autre (massage composé). Absente : celle du massage. */
+  figure?: FigureKind;
 }
 
 /** Niveau de la personne qui masse. Règle les durées : 15 à 25 min, 25 à 45 min, 45 à 80 min. */

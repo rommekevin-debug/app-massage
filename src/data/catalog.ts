@@ -90,6 +90,17 @@ export const LEGAL_NOTICE =
   'Massages de bien-être, sans visée thérapeutique. Ils ne remplacent ni un avis médical ni un soin. En France, le massage à visée thérapeutique relève des masseurs-kinésithérapeutes.';
 
 export const SOURCES: { label: string; url: string }[] = [
+  { label: 'Ali et al., Trials (2012) — Protocole manualisé de massage suédois (répartition du temps par zone)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3519579/' },
+  { label: 'Arabaci, J Sports Sci Med (2008) — Massage avant l’effort : durée et cadence de chaque technique', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3761914/' },
+  { label: 'Science of Massage — Vitesse des gestes (lents apaisants, vifs stimulants)', url: 'https://www.scienceofmassage.com/2009/07/speed-of-massage-strokes/' },
+  { label: 'Harris & Richards, J Clin Nurs (2010) — Massage lent du dos et des mains : durées étudiées', url: 'https://pubmed.ncbi.nlm.nih.gov/20492036/' },
+  { label: 'PubMed — Massage des pieds et des mains, 5 min par membre', url: 'https://pubmed.ncbi.nlm.nih.gov/15297952/' },
+  { label: 'Physiopedia — Massage : ordre des techniques, effleurage en ouverture et en fin', url: 'https://www.physio-pedia.com/Massage' },
+  { label: 'AMTA — Bases du massage : du superficiel au profond', url: 'https://www.amtamassage.org/publications/massage-therapy-journal/basics-of-massage-therapy/' },
+  { label: 'Physiopedia — Drainage lymphatique manuel : rythme et répétitions', url: 'https://www.physio-pedia.com/Manual_Lymphatic_Drainage' },
+  { label: 'AMTA — Shiatsu : appui, tenue et relâchement', url: 'https://www.amtamassage.org/publications/massage-therapy-journal/shiatsu-massage/' },
+  { label: 'NUHS — Shiatsu : 3 à 10 secondes par point', url: 'https://www.nuhs.edu/patients/health-information/articles/shiatsu/' },
+  { label: 'University of Minnesota — Acupression : durée des appuis', url: 'https://www.takingcharge.csh.umn.edu/acupressure-fatigue' },
   { label: 'Allodocteurs — Contre-indications au massage', url: 'https://www.allodocteurs.fr/archives-quelles-sont-les-contre-indications-absolues-au-massage-7575.html' },
   { label: 'Université de Fribourg — Massage et récupération après l’effort (travail de bachelor)', url: 'https://folia.unifr.ch/documents/315470/files/TB_Physio_6_Bennett_Warynski.pdf' },
   { label: 'Integrative Healthcare — When massage should be avoided', url: 'https://integrativehealthcare.org/mt/13-instances-when-massage-should-be-avoided' },
@@ -104,6 +115,5 @@ export const SOURCES: { label: string; url: string }[] = [
   { label: 'Wikipédia — Points gâchettes myofasciaux', url: 'https://en.wikipedia.org/wiki/Myofascial_trigger_point' },
   { label: 'Wikipédia — Deep tissue', url: 'https://en.wikipedia.org/wiki/Deep_tissue_massage' },
   { label: 'Wikipédia — Massage indien de la tête', url: 'https://en.wikipedia.org/wiki/Indian_head_massage' },
-  { label: 'Wikipédia — Frédérick Leboyer (Shantala, 1976)', url: 'https://fr.wikipedia.org/wiki/Fr%C3%A9d%C3%A9rick_Leboyer' },
   { label: 'Lemur Gosh, « Massage Relaxant Professionnel » (2023) — ambiance, huiles, pierres', url: '' },
 ];

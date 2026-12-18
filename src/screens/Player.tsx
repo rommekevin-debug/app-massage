@@ -1,8 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, type IconName } from '../components/Icon';
 import { Pressure } from '../components/ui';
 import { PRESSURE_LABEL, TECHNIQUES } from '../data/catalog';
 import { durationLabel } from '../data/massages';
+import { phaseAt, phasesOf } from '../data/passages';
 import type { Massage } from '../data/types';
 import { goBack, navigate } from '../lib/router';
 import { markDone, usePrefs } from '../lib/store';
@@ -23,21 +24,44 @@ function Ctl({ icon, label, onClick, disabled }: { icon: IconName; label: string
   );
 }
 
-export function Player({ m }: { m: Massage }) {
+/**
+ * Lecteur. `back` : page de retour (la fiche du massage, ou le composeur pour un massage composé).
+ */
+export function Player({ m, back = `/massage/${m.id}`, backLabel = 'Retour à la fiche' }: { m: Massage; back?: string; backLabel?: string }) {
   const prefs = usePrefs();
   const onDone = useCallback(() => markDone(m.id), [m.id]);
   const p = usePlayer(m, { vibrate: prefs.vibrate, keepAwake: prefs.keepAwake, onDone });
   const [mode, setMode] = useState<WheelMode>('step');
   const { step, index, status } = p;
-  const contact = contactFor(step.hands);
+  // Une étape longue se fait en plusieurs passages, séparés par un effleurage de liaison (voir data/passages.ts).
+  const phases = useMemo(() => phasesOf(step), [step]);
+  const pi = phaseAt(phases, p.stepElapsed);
+  const ph = phases[pi];
+  const passes = phases.filter((f) => !f.label);
+  const passNo = passes.indexOf(ph) + 1;
+  const phaseRemaining = ph.at + ph.seconds - p.stepElapsed;
+  const contact = contactFor(ph.hands);
   const last = m.steps.length - 1;
   const running = status === 'playing';
-  const upcoming = index < last && running && p.stepRemaining <= 5 ? m.steps[index + 1] : null;
+  const nextPhase = pi < phases.length - 1 ? phases[pi + 1] : null;
+  const upcoming =
+    running && nextPhase && phaseRemaining <= 4
+      ? { title: nextPhase.label ?? `Passage ${passes.indexOf(nextPhase) + 1} sur ${passes.length}`, left: phaseRemaining }
+      : index < last && running && p.stepRemaining <= 5
+        ? { title: m.steps[index + 1].title, left: p.stepRemaining }
+        : null;
+
+  // Petite vibration à chaque changement de passage.
+  const prevPhase = useRef(pi);
+  useEffect(() => {
+    if (prevPhase.current !== pi && pi > 0 && running && prefs.vibrate) navigator.vibrate?.(25);
+    prevPhase.current = pi;
+  }, [pi, running, prefs.vibrate]);
 
   return (
     <main className="player">
       <header className="player-head">
-        <button type="button" className="icon-btn" aria-label="Quitter le guide" onClick={() => goBack(`/massage/${m.id}`)}>
+        <button type="button" className="icon-btn" aria-label="Quitter le guide" onClick={() => goBack(back)}>
           <Icon name="close" size={20} />
         </button>
         <div style={{ minWidth: 0 }}>
@@ -51,20 +75,20 @@ export function Player({ m }: { m: Massage }) {
 
       <div className={`stage${running ? '' : ' paused'}`}>
         <Stage
-          kind={m.figure}
+          kind={step.figure ?? m.figure}
           gender={prefs.audience === 'lui' ? 'lui' : 'elle'}
-          cam={step.cam}
-          zones={step.zones}
-          strokes={step.strokes}
-          hands={step.hands}
-          t={p.stepElapsed}
+          cam={ph.cam}
+          zones={ph.zones}
+          strokes={ph.strokes}
+          hands={ph.hands}
+          t={p.stepElapsed - ph.at}
           label={`Illustration de l’étape : ${step.title}`}
           className="stage-fill"
         />
         <div className="stage-chips">
-          <span className="stage-chip" aria-label={`Pression ${PRESSURE_LABEL[step.pressure].toLowerCase()}`}>
-            <Pressure level={step.pressure} />
-            {PRESSURE_LABEL[step.pressure]}
+          <span className="stage-chip" aria-label={`Pression ${PRESSURE_LABEL[ph.pressure].toLowerCase()}`}>
+            <Pressure level={ph.pressure} />
+            {PRESSURE_LABEL[ph.pressure]}
           </span>
           <span className="stage-chip" aria-label={`Avec : ${CONTACT_LABEL[contact].toLowerCase()}`}>
             <HandGlyph contact={contact} />
@@ -74,7 +98,7 @@ export function Player({ m }: { m: Massage }) {
 
         {upcoming && (
           <div className="next-banner" role="status">
-            <span className="count">{Math.ceil(p.stepRemaining)}</span>
+            <span className="count">{Math.ceil(upcoming.left)}</span>
             <span style={{ minWidth: 0 }}>
               <span className="muted">Ensuite : </span>
               <strong>{upcoming.title}</strong>
@@ -107,8 +131,8 @@ export function Player({ m }: { m: Massage }) {
                   <Icon name="replay" size={20} />
                   Recommencer
                 </button>
-                <button type="button" className="btn quiet block" onClick={() => navigate(`/massage/${m.id}`, { replace: true })}>
-                  Retour à la fiche
+                <button type="button" className="btn quiet block" onClick={() => navigate(back, { replace: true })}>
+                  {backLabel}
                 </button>
               </div>
             </div>
@@ -148,17 +172,23 @@ export function Player({ m }: { m: Massage }) {
           />
           <div style={{ minWidth: 0 }}>
             <p className="eyebrow" style={{ color: 'var(--accent)' }}>
-              {TECHNIQUES[step.technique].label}
+              {TECHNIQUES[ph.technique].label}
             </p>
             <h1 className="t" style={{ marginTop: 4 }} key={index}>
               {step.title}
             </h1>
+            {phases.length > 1 && (
+              <p className="phase-line" key={`ph${index}-${pi}`} aria-live="polite">
+                {ph.label ?? `Passage ${passNo} sur ${passes.length}`}
+                <span className="muted"> · {durationLabel(Math.round(ph.seconds))}</span>
+              </p>
+            )}
           </div>
         </section>
 
-        <div key={`txt${index}`} style={{ animation: 'rise .45s var(--ease) both' }}>
-          <p className="step-text">{step.text}</p>
-          {step.tip && (
+        <div key={`txt${index}-${ph.text ? pi : 0}`} style={{ animation: 'rise .45s var(--ease) both' }}>
+          <p className="step-text">{ph.text ?? step.text}</p>
+          {step.tip && !ph.text && (
             <p className="step-tip">
               <Icon name="bulb" size={16} />
               {step.tip}
