@@ -4,14 +4,11 @@ import { CATEGORY_ICON, Icon, Logo } from '../components/Icon';
 import { MassageCard } from '../components/MassageCard';
 import { Segmented, Sheet } from '../components/ui';
 import { AUDIENCES, CATEGORIES, zoneLabel } from '../data/catalog';
-import { MASSAGES, totalSeconds } from '../data/massages';
+import { MASSAGES } from '../data/massages';
 import type { BodyZoneId } from '../data/types';
 import { navigate } from '../lib/router';
 import { setPrefs, usePrefs } from '../lib/store';
 import { greeting } from '../lib/time';
-
-const minutes = MASSAGES.map((m) => Math.round(totalSeconds(m) / 60));
-const TAGLINE = `${MASSAGES.length} massages guidés, de ${Math.min(...minutes)} à ${Math.max(...minutes)} minutes, du débutant à l’expérimenté.`;
 
 const today = () => new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -50,7 +47,6 @@ export function Home() {
               <h1 id="welcome-title" className="welcome-title">
                 Le bon geste, <span className="accent">au&nbsp;bon&nbsp;endroit.</span>
               </h1>
-              <p className="lead">{TAGLINE}</p>
             </div>
 
             <div className="welcome-actions">
