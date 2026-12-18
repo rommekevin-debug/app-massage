@@ -10,7 +10,7 @@ Nécessite Pillow.
 import json
 from pathlib import Path
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 
 HERE = Path(__file__).parent
 APP = HERE.parent.parent / 'public'
@@ -44,7 +44,7 @@ for g in ['elle', 'lui']:
     save(pair, FIG / f'{g}-soles.webp', 1000)
     print(g, 'plantes : facteur', round(f, 3), 'centre', round(cx, 2), 'orteils', round(y0, 1))
 
-# Mains : l'avant-bras s'efface en fondu après le poignet, puis l'image est recadrée.
+# Mains : l'avant-bras s'efface en long fondu après le poignet, puis l'image est recadrée.
 # `box` (cadre de 200 unités) est à reporter dans SPRITES de src/player/Hand.tsx.
 meta = json.loads((HERE / 'hands' / 'marks.json').read_text())
 for n, m in meta.items():
@@ -53,7 +53,8 @@ for n, m in meta.items():
     wy = m['marks']['Wrist'][1]
     a = im.split()[3]
     px = a.load()
-    y0, y1 = wy + 12, wy + 40
+    # Fondu long : on devine le bras qui porte la main, sans qu'il encombre la scène.
+    y0, y1 = wy + 12, wy + 78
     for y in range(im.height):
         yu = y / s
         if yu <= y0:
@@ -69,3 +70,18 @@ for n, m in meta.items():
     c = im.crop(bb)
     c.resize((round(c.width * 0.6), round(c.height * 0.6)), Image.LANCZOS).save(HANDS / f'{n}.webp', 'WEBP', quality=85, method=6)
     print(n, 'box', [round(v / s, 1) for v in (bb[0], bb[1], bb[2] - bb[0], bb[3] - bb[1])], 'repères', m['marks'])
+
+
+# Silhouettes adoucies (masques) : les tracés restent sur le corps et les doigts qui enveloppent
+# un membre s'effacent doucement derrière lui. Blanc, opacité = présence du corps, bord flou d'environ 1 unité.
+for f in sorted(FIG.glob('*.webp')):
+    if f.stem.endswith('-silhouette'):
+        continue
+    a = Image.open(f).convert('RGBA').split()[3]
+    w = 400
+    a = a.resize((w, round(a.height * w / a.width)), Image.LANCZOS).point(lambda v: 255 if v > 110 else 0)
+    a = a.filter(ImageFilter.GaussianBlur(w / 200 * 1.1))
+    sil = Image.new('RGBA', a.size, (255, 255, 255, 0))
+    sil.putalpha(a)
+    sil.save(FIG / f'{f.stem}-silhouette.webp', 'WEBP', lossless=True, method=6)
+    print('silhouette', f.stem)

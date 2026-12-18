@@ -4,7 +4,8 @@ import type { Gender } from '../figures/Figure';
 
 /*
  * Main réaliste (rendu 3D d'une main gauche vue de dessus, doigts vers le haut) posée sur le corps.
- * Les gestes sont des images rendues dans un même cadre de 200 unités, poignet en (100, 150) :
+ * L'avant-bras s'efface en long fondu : on devine le bras de la personne qui masse.
+ * Les gestes sont des images rendues dans un même cadre de 200 unités de large, poignet en (100, 150) :
  * `box` est la zone utile de chaque image dans ce cadre, `at` le point qui suit le tracé du geste
  * (pour la paume, son bord côté pouce : deux mains de part et d'autre de la colonne ne se chevauchent pas).
  * La main droite est la même image retournée.
@@ -17,15 +18,19 @@ type Sprite = {
   at: readonly [number, number];
 };
 const SPRITES: Record<HandPose, Sprite> = {
-  flat: { img: 'flat', box: [67.2, 47.5, 65.2, 140.5], at: [116, 112] },
-  thumb: { img: 'thumb', box: [73, 73, 84, 115], at: [154.3, 116.3] },
-  tips: { img: 'tips', box: [72.8, 71.5, 58.8, 116.5], at: [121.5, 79.2] },
-  open: { img: 'open', box: [71, 53.2, 81.8, 134.8], at: [130.2, 80.9] },
-  closed: { img: 'closed', box: [73.2, 75.8, 59, 112.2], at: [130.2, 80.9] },
-  fist: { img: 'fist', box: [73.8, 84, 55.2, 104], at: [96.7, 94.8] },
+  flat: { img: 'flat', box: [72.5, 50.5, 57.5, 171.2], at: [112, 108] },
+  thumb: { img: 'thumb', box: [73, 73, 84, 148.8], at: [154.3, 116.3] },
+  tips: { img: 'tips', box: [72.8, 71.5, 58.8, 150.2], at: [124, 80] },
+  // Pétrissage : c'est le creux de la main qui saisit le muscle.
+  open: { img: 'open', box: [71, 53.2, 81.8, 168.5], at: [106, 100] },
+  closed: { img: 'closed', box: [73.2, 75.8, 59, 146], at: [106, 100] },
+  fist: { img: 'fist', box: [73.8, 84, 55.2, 137.8], at: [100, 100] },
   // Avant-bras : la même main fermée, mais c'est le haut de l'avant-bras qui suit le tracé.
-  forearm: { img: 'fist', box: [73.8, 84, 55.2, 104], at: [101, 168] },
+  forearm: { img: 'fist', box: [73.8, 84, 55.2, 137.8], at: [101, 172] },
 };
+
+/** Ligne des articulations des doigts, dans le cadre de l'image : au-delà, les doigts peuvent passer derrière le corps. */
+const KNUCKLES = 96;
 
 const IMAGES = [...new Set(Object.values(SPRITES).map((s) => s.img))];
 
@@ -122,7 +127,7 @@ const UPM: Record<FigureKind, Record<Gender, number>> = {
 };
 const REDUCE: Record<FigureKind, number> = {
   back: 1,
-  face: 0.5,
+  face: 0.62,
   soles: 0.45,
 };
 export const handScale = (kind: FigureKind, gender: Gender) => (UPM[kind][gender] / 650) * REDUCE[kind];
@@ -131,11 +136,18 @@ const clamp1 = (v: number) => Math.max(-1, Math.min(1, v));
 
 /**
  * Orientation de repos des doigts en un point, en degrés (0 : vers le haut de l'image).
- * Visage : on masse depuis la tête, les mains enveloppent les côtés pour ne pas cacher les traits.
+ * Elle dépend de l'endroit où se tient la personne qui masse, d'où viennent ses bras :
+ * - dos et plantes : en bas de l'image (au bout de la table, ou derrière la personne assise), doigts vers la tête ou les orteils ;
+ * - visage : à la tête, au-dessus de l'image. Sur le front, les mains descendent doigts vers le menton ;
+ *   plus bas (tempes, joues, mâchoire), elles arrivent par les côtés, coudes écartés, sans cacher les yeux.
  */
-export function baseAngle(kind: FigureKind, x: number) {
-  const side = clamp1((100 - x) / 12);
-  if (kind === 'face') return 180 - 55 * side;
+export function baseAngle(kind: FigureKind, x: number, y = 0) {
+  if (kind === 'face') {
+    let k = Math.max(0, Math.min(1, (y - 84) / 28));
+    k = k * k * (3 - 2 * k);
+    const side = clamp1((100 - x) / (30 - 22 * k));
+    return 180 - side * (14 + 42 * k);
+  }
   return 0;
 }
 
@@ -162,10 +174,17 @@ interface HandProps {
   shadowId: string;
   /** Zones de la main qui touchent la peau, mises en évidence. */
   spots?: readonly Spot[];
+  /**
+   * Silhouette du corps (image et taille, dans le repère de la figure). Les doigts qui en sortent passent
+   * derrière le corps (une main qui enveloppe une épaule ou un membre) : ils sont masqués.
+   */
+  body?: { href: string; w: number; h: number };
 }
 
-export function Hand({ pose, x, y, angle, right, scale, lift = 0, press = 0, opacity = 1, shadowId, spots = [] }: HandProps) {
-  const maskId = `hm${useId().replace(/:/g, '')}`;
+export function Hand({ pose, x, y, angle, right, scale, lift = 0, press = 0, opacity = 1, shadowId, spots = [], body }: HandProps) {
+  const uid = useId().replace(/:/g, '');
+  const maskId = `hm${uid}`;
+  const wrapId = `hw${uid}`;
   const sp = SPRITES[pose];
   const [bx, by, bw, bh] = sp.box;
   const k = scale * (1 + lift * 0.07 - press * 0.035);
@@ -176,7 +195,17 @@ export function Hand({ pose, x, y, angle, right, scale, lift = 0, press = 0, opa
   // La zone de contact, discrète, se renforce quand la main appuie et s'éteint quand elle se lève.
   const glow = Math.max(0, Math.min(1, (0.42 + press * 0.4) * (1 - lift)));
   return (
-    <g opacity={opacity} className="hand">
+    <g opacity={opacity} className="hand" mask={body ? `url(#${wrapId})` : undefined}>
+      {body && (
+        <mask id={wrapId} maskUnits="userSpaceOnUse" x={-body.w} y={-body.h} width={body.w * 3} height={body.h * 3} style={{ maskType: 'alpha' }}>
+          <image href={body.href} x={0} y={0} width={body.w} height={body.h} preserveAspectRatio="none" />
+          <linearGradient id={`${wrapId}-g`} gradientUnits="userSpaceOnUse" x1={0} y1={KNUCKLES - 16} x2={0} y2={KNUCKLES + 4}>
+            <stop offset="0" stopColor="#fff" stopOpacity="0" />
+            <stop offset="1" stopColor="#fff" stopOpacity="1" />
+          </linearGradient>
+          <rect transform={t(0, 0)} x={-400} y={KNUCKLES - 16} width={1000} height={1000} fill={`url(#${wrapId}-g)`} />
+        </mask>
+      )}
       <g transform={t(off * 0.55, off)} filter={`url(#${shadowId})`} opacity={0.55 - lift * 0.25}>
         {img}
       </g>

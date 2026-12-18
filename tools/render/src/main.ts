@@ -401,20 +401,21 @@ async function render(o: Opts) {
     origin = new THREE.Vector3(0, top + 16 / upm, 0);
     key.position.set(-1.5, 2.5, 3); fill.position.set(2, 0.5, 2); rim.position.set(0, 2, -3);
   } else if (o.view === 'hand') {
-    // Main gauche vue du dos, doigts vers le haut de l'image, poignet à y = 150 ; l'avant-bras est coupé 9 cm avant le poignet.
-    W = 200; H = 200;
+    // Main gauche vue du dos, doigts vers le haut de l'image, poignet à y = 150 ; l'avant-bras est coupé 20 cm avant le poignet
+    // (cadre de 200 × 290 unités : l'export le fait disparaître en fondu).
+    W = 200; H = 290;
     const P = (n: string) => bone(a, n).getWorldPosition(new THREE.Vector3());
     const wrist = P('LeftHand');
     const dir = P('LeftHandMiddle1').sub(wrist).normalize();
     const across = P('LeftHandIndex1').sub(P('LeftHandPinky1')).normalize();
     const normal = new THREE.Vector3().crossVectors(across, dir).normalize().multiplyScalar((window as any).__flip ? -1 : 1);
     upm = 650;
-    const center = wrist.clone().addScaledVector(dir, 50 / upm);
+    const center = wrist.clone().addScaledVector(dir, (150 - H / 2) / upm);
     cam.position.copy(center).addScaledVector(normal, 5);
     cam.up.copy(dir);
     cam.lookAt(center);
     handCam = true;
-    const cut = wrist.clone().addScaledVector(dir, -0.09);
+    const cut = wrist.clone().addScaledVector(dir, -0.2);
     const m = body.material as THREE.MeshStandardMaterial;
     m.clipIntersection = false;
     const tipEnd = wrist.clone().addScaledVector(dir, 0.24);

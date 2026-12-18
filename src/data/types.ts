@@ -55,10 +55,28 @@ export interface Zone {
  * - vibrate : vibration sur place ;
  * - hold : mains posées, immobiles.
  */
-export type Stroke =
+export type Stroke = (
   | { kind: 'glide'; d: string; mirror?: boolean; cycle?: number }
   | { kind: 'circle'; x: number; y: number; r: number; mirror?: boolean; cycle?: number; ccw?: boolean }
-  | { kind: 'knead' | 'press' | 'tap' | 'vibrate' | 'hold'; x: number; y: number; r?: number; mirror?: boolean; cycle?: number };
+  | { kind: 'knead' | 'press' | 'tap' | 'vibrate' | 'hold'; x: number; y: number; r?: number; mirror?: boolean; cycle?: number }
+) &
+  HandSetting;
+
+/** Forme de la main animée (rendus de public/hands). */
+export type HandShape = 'flat' | 'thumb' | 'tips' | 'open' | 'closed' | 'fist';
+
+/**
+ * Réglages de la main pour un geste, quand la règle générale ne suffit pas (voir player/Hand.tsx) :
+ * `angle` oriente les doigts (degrés, 0 vers le haut de l'image, sens horaire ; côté gauche, le miroir s'en déduit),
+ * `shape` impose la forme de la main, `lead` fait mener le glissé par le bout des doigts
+ * (la main s'oriente dans le sens du trajet, comme pour descendre le long d'un bras) ; un nombre limite
+ * l'écart, en degrés, avec l'orientation de repos (les avant-bras ne se croisent pas).
+ */
+export interface HandSetting {
+  angle?: number;
+  shape?: HandShape;
+  lead?: boolean | number;
+}
 
 export interface Step {
   title: string;

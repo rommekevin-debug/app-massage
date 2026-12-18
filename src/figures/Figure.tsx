@@ -17,6 +17,9 @@ const FILE: Record<FigureKind, (g: Gender) => string> = {
 
 export const figureSrc = (kind: FigureKind, gender: Gender) => `${import.meta.env.BASE_URL}figures/${FILE[kind](gender)}.webp`;
 
+/** Silhouette adoucie du corps (masque) : tracés et doigts qui passent derrière le corps s'y effacent. */
+export const silhouetteSrc = (kind: FigureKind, gender: Gender) => `${import.meta.env.BASE_URL}figures/${FILE[kind](gender)}-silhouette.webp`;
+
 /** Image du corps, sans l'élément <svg> : la scène qui l'affiche choisit le cadrage. */
 export const Figure = memo(function Figure({ kind, gender }: { kind: FigureKind; gender: Gender }) {
   const [w, h] = VIEWBOX[kind];

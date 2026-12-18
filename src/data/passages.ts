@@ -1,4 +1,4 @@
-import { BACK_ARMS, BACK_FULL, BACK_HANDS, BACK_HEAD, BACK_LEGS, BACK_LOWER, BACK_NECK, BACK_UPPER, FACE_FULL, FACE_LOW, FACE_MID, FACE_TOP, G, SOLES_FULL, SOLES_HEEL, SOLES_TOES, type Geste } from './gestes';
+import { BACK_ARMS, BACK_FULL, BACK_HAND_L, BACK_HANDS, BACK_HEAD, BACK_LEGS, BACK_LOWER, BACK_NECK, BACK_UPPER, FACE_FULL, FACE_LOW, FACE_MID, FACE_TOP, G, SOLES_FULL, SOLES_HEEL, SOLES_TOES, type Geste } from './gestes';
 import { withTempo } from './rythmes';
 import type { Camera, Step, TechniqueId } from './types';
 
@@ -37,6 +37,7 @@ const LINK: Record<string, Geste> = {
   [key(BACK_LEGS)]: G.jambesLong,
   [key(BACK_ARMS)]: G.brasRetour,
   [key(BACK_HANDS)]: G.avantBrasGlisse,
+  [key(BACK_HAND_L)]: G.avantBrasGlisse,
   [key(FACE_FULL)]: G.front,
   [key(FACE_MID)]: G.front,
   [key(FACE_TOP)]: { ...G.front, cam: FACE_TOP },

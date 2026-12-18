@@ -12,15 +12,16 @@ window.__pose = (rot, view, hand) => {
     });
     const thumb = (x, y, z, b = 0) => { rot('LeftHandThumb1', x, y, z); rot('LeftHandThumb2', 0, 0, b); rot('LeftHandThumb3', 0, 0, b); };
     const P = {
-      // Paume d'effleurage : doigts serrés, pouce détendu le long de l'index.
+      // Paume d'effleurage : doigts serrés et presque tendus, pouce détendu le long de l'index.
       flat: () => {
-        const S = { Index: 0.45, Middle: 0.08, Ring: -0.25, Pinky: -0.5 };
+        const S = window.__flatS ?? { Index: 0.5, Middle: 0.15, Ring: 0.4, Pinky: 0.55 };
+        const C = window.__flatC ?? [0.06, 0.12, 0.08];
         F.forEach((f, i) => {
-          rot(`LeftHand${f}1`, S[f], 0, 0.1 + 0.02 * i);
-          rot(`LeftHand${f}2`, 0, 0, 0.16 + 0.02 * i);
-          rot(`LeftHand${f}3`, 0, 0, 0.1);
+          rot(`LeftHand${f}1`, S[f], 0, C[0] + 0.02 * i);
+          rot(`LeftHand${f}2`, 0, 0, C[1] + 0.02 * i);
+          rot(`LeftHand${f}3`, 0, 0, C[2]);
         });
-        thumb(0.25, -0.3, 0);
+        thumb(...(window.__flatT ?? [0.35, -0.25, 0]));
       },
       thumb: () => { curl([0.55, 0.85, 0.5]); thumb(-0.35, 0.35, 0); },
       tips: () => { curl([0.4, 0.95, 0.55]); thumb(0.35, 0, 0.2, 0.3); },

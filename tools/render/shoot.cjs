@@ -12,7 +12,7 @@ const fs = require('fs');
   if (fs.existsSync('pose.js')) await p.addScriptTag({ content: fs.readFileSync('pose.js', 'utf8') });
   const meta = {};
   for (const j of jobs) {
-    await p.evaluate((g) => Object.assign(window, { __flip: 0, __test: null }, g || {}), j.g);
+    await p.evaluate((g) => Object.assign(window, { __flip: 0, __test: null, __flatS: undefined, __flatC: undefined, __flatT: undefined }, g || {}), j.g);
     const r = await p.evaluate((o) => window.render(o), j);
     const name = j.name || `${j.gender}-${j.view}`;
     fs.writeFileSync(`${out}/${name}.png`, Buffer.from(r.png.split(',')[1], 'base64'));
