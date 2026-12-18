@@ -39,7 +39,7 @@ export function Home() {
 
             <div className="welcome-text">
               <h1 id="welcome-title" className="welcome-title">
-                Choisis une zone à masser, <span className="accent">laisse-toi&nbsp;guider.</span>
+                <span className="line">Choisis une zone à masser,</span> <span className="line accent">laisse-toi guider.</span>
               </h1>
             </div>
 

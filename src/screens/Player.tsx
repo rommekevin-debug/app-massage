@@ -124,7 +124,7 @@ export function Player({ m, back = `/massage/${m.id}`, backLabel = 'Retour à la
               </span>
               <h2 className="title-lg">Massage terminé</h2>
               <p className="muted" style={{ margin: '6px 0 18px' }}>
-                {durationLabel(p.total)} · {m.steps.length} étapes. Laissez la personne se relever doucement.
+                {durationLabel(p.total)} · {m.steps.length} étapes. Laisse la personne se relever doucement.
               </p>
               <div className="stack" style={{ gap: 10 }}>
                 <button type="button" className="btn block" onClick={p.toggle}>

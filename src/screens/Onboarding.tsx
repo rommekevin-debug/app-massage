@@ -15,12 +15,12 @@ const SLIDES = [
     text: 'Chaque massage est découpé en étapes animées : où poser les mains, quel mouvement faire, et pendant combien de temps.',
   },
   {
-    title: 'Touchez une zone, trouvez le bon massage',
-    text: 'Dos, nuque, jambes ou pieds : la carte du corps vous propose les massages adaptés.',
+    title: 'Touche une zone, trouve le bon massage',
+    text: 'Dos, nuque, jambes ou pieds : la carte du corps te propose les massages adaptés.',
   },
   {
-    title: 'Suivez le rythme, la roue compte pour vous',
-    text: 'Le chronomètre décompte chaque étape. Pause, retour ou étape suivante : vous gardez la main. Ces massages relèvent du bien-être, pas du soin.',
+    title: 'Suis le rythme, la roue compte pour toi',
+    text: 'Le chronomètre décompte chaque étape. Pause, retour ou étape suivante : tu gardes la main. Ces massages relèvent du bien-être, pas du soin.',
   },
 ];
 

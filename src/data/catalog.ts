@@ -23,14 +23,14 @@ export const TECHNIQUES: Record<TechniqueId, { label: string; definition: string
   pression: { label: 'Pression', definition: 'Appui tenu quelques secondes puis relâché lentement.' },
   percussion: { label: 'Percussion', definition: 'Tapotements rapides et souples, poignets relâchés, uniquement sur les zones musclées.' },
   vibration: { label: 'Vibration', definition: 'Main posée qui tremble finement pour détendre en profondeur.' },
-  mobilisation: { label: 'Mobilisation', definition: 'Mouvement doux d’un membre, guidé par vos mains, sans forcer.' },
+  mobilisation: { label: 'Mobilisation', definition: 'Mouvement doux d’un membre, guidé par tes mains, sans forcer.' },
   acupression: { label: 'Acupression', definition: 'Appui perpendiculaire du pouce ou de la paume sur un point, tenu le temps d’une expiration, puis relâché.' },
   drainage: { label: 'Drainage', definition: 'Pompages et cercles très légers et lents, toujours dirigés vers le haut de la jambe.' },
   etirement: { label: 'Étirement', definition: 'Les mains s’écartent pour allonger un muscle, sans à-coup, jusqu’à une légère tension.' },
   'palper-rouler': { label: 'Palper-rouler', definition: 'Un pli de peau pincé entre pouces et doigts roule en avançant, comme une vague.' },
   'glisse-profond': { label: 'Glissé profond', definition: 'Glissé très lent de l’avant-bras ou du poing, qui suit le muscle dans sa longueur avec un appui marqué.' },
   roulement: { label: 'Roulement', definition: 'Le dos de la main, poing souple, roule d’avant en arrière sur le muscle sans glisser sur la peau.' },
-  balancement: { label: 'Bercement', definition: 'Mains posées, vous balancez doucement le corps d’un côté à l’autre, en rythme.' },
+  balancement: { label: 'Bercement', definition: 'Mains posées, tu balances doucement le corps d’un côté à l’autre, en rythme.' },
 };
 
 export const LEVELS: { id: Level; blurb: string }[] = [
@@ -58,16 +58,16 @@ export const zoneLabel = (id: BodyZoneId) => BODY_ZONES.find((z) => z.id === id)
 /** Précautions valables pour tous les massages. Rédigées d'après les sources listées plus bas. */
 export const GENERAL_CAUTIONS: { title: string; items: string[] }[] = [
   {
-    title: 'Ne massez pas en cas de',
+    title: 'Ne masse pas en cas de',
     items: [
       'Fièvre, infection ou maladie contagieuse.',
       'Plaie, brûlure, coup de soleil, eczéma suintant ou éruption sur la zone.',
-      'Suspicion de phlébite ou de caillot (mollet chaud, gonflé, douloureux) : consultez en urgence.',
+      'Suspicion de phlébite ou de caillot (mollet chaud, gonflé, douloureux) : consulte en urgence.',
       'Traumatisme récent : entorse, fracture, claquage, bleu important.',
     ],
   },
   {
-    title: 'Demandez d’abord un avis médical en cas de',
+    title: 'Demande d’abord un avis médical en cas de',
     items: [
       'Grossesse.',
       'Varices, troubles de la circulation ou du cœur, hypertension.',
@@ -80,8 +80,8 @@ export const GENERAL_CAUTIONS: { title: string; items: string[] }[] = [
     title: 'Pendant le massage',
     items: [
       'Jamais d’appui sur la colonne vertébrale, l’avant du cou ou le creux derrière le genou.',
-      'La personne massée guide : ralentissez ou arrêtez dès qu’elle le demande.',
-      'Une douleur n’est jamais normale : allégez la pression.',
+      'La personne massée guide : ralentis ou arrête dès qu’elle le demande.',
+      'Une douleur n’est jamais normale : allège la pression.',
     ],
   },
 ];

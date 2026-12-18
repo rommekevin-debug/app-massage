@@ -118,7 +118,7 @@ export function Composer() {
             Composer
           </h1>
           <p className="lead" style={{ marginTop: 8 }}>
-            Choisissez les zones, la durée et l’intensité : le protocole se construit tout seul, selon les règles des massages professionnels.
+            Choisis les zones, la durée et l’intensité : le protocole se construit tout seul, selon les règles des massages professionnels.
           </p>
         </header>
 
@@ -158,10 +158,10 @@ export function Composer() {
           </div>
           <p className="small muted">
             {!form.zones.length
-              ? 'Choisissez au moins une zone.'
+              ? 'Choisis au moins une zone.'
               : allowed.length
                 ? `Pour ${form.zones.length > 1 ? 'ces zones' : 'cette zone'}, de ${allowed[0]} à ${allowed[allowed.length - 1]} min : assez pour chaque geste, sans en répéter un trop longtemps.`
-                : 'Trop de zones pour les durées proposées : retirez-en une.'}
+                : 'Trop de zones pour les durées proposées : retires-en une.'}
           </p>
         </section>
 
@@ -221,7 +221,7 @@ export function Composer() {
             <>
               <div className="card pad compo-head" style={{ animation: 'rise .45s var(--ease) both' }}>
                 <p className="eyebrow" style={{ color: 'var(--accent)' }}>
-                  Votre protocole
+                  Ton protocole
                 </p>
                 <h2 className="title-lg" style={{ marginTop: 4 }}>
                   {result.massage.name}

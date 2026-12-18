@@ -50,7 +50,7 @@ function liaison(s: Step): Omit<Phase, 'at' | 'seconds'> {
   if (GLIDING.includes(s.technique) || !LINK[key(s.cam)]) {
     return {
       label: 'Plus lent, plus léger',
-      text: 'Gardez le même trajet en ralentissant et en allégeant la pression, le temps de quelques passages. Puis reprenez le rythme.',
+      text: 'Garde le même trajet en ralentissant et en allégeant la pression, le temps de quelques passages. Puis reprends le rythme.',
       technique: s.technique,
       hands: s.hands,
       pressure: 1,
@@ -64,8 +64,8 @@ function liaison(s: Step): Omit<Phase, 'at' | 'seconds'> {
   return {
     label: 'Effleurage de liaison',
     text: face
-      ? 'Quelques lissages très légers du bout des doigts, pour détendre la zone. Puis reprenez.'
-      : 'Quelques effleurages légers, mains à plat, pour relâcher le muscle et répartir la chaleur. Puis reprenez.',
+      ? 'Quelques lissages très légers du bout des doigts, pour détendre la zone. Puis reprends.'
+      : 'Quelques effleurages légers, mains à plat, pour relâcher le muscle et répartir la chaleur. Puis reprends.',
     technique: 'effleurage',
     hands: face ? 'Bout des doigts' : 'Paumes à plat',
     pressure: 1,

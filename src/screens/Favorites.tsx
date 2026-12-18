@@ -12,7 +12,7 @@ export function Favorites() {
     <main className="screen">
       <div className="stack">
         <header>
-          <p className="eyebrow">Votre sélection</p>
+          <p className="eyebrow">Ta sélection</p>
           <h1 className="title-xl" style={{ marginTop: 6 }}>
             Favoris
           </h1>
@@ -40,7 +40,7 @@ export function Favorites() {
               <Icon name="heart" size={28} />
             </span>
             <p className="title-md">Aucun favori</p>
-            <p className="muted">Touchez le cœur sur la fiche d’un massage pour le retrouver ici.</p>
+            <p className="muted">Touche le cœur sur la fiche d’un massage pour le retrouver ici.</p>
             <button type="button" className="btn" style={{ marginTop: 6 }} onClick={() => navigate('/massages', { replace: true })}>
               Parcourir les massages
             </button>

@@ -115,7 +115,7 @@ export function Catalog() {
               <Icon name="search" size={28} />
             </span>
             <p className="title-md">Aucun résultat</p>
-            <p className="muted">Essayez un autre mot, ou retirez un filtre.</p>
+            <p className="muted">Essaie un autre mot, ou retire un filtre.</p>
           </div>
         )}
       </div>

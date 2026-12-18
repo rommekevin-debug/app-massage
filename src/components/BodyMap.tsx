@@ -41,7 +41,7 @@ export function BodyMap({ audience, selected, counts, onSelect }: Props) {
     });
   }
   return (
-    <svg viewBox={`-96 -6 392 ${h + 12}`} role="group" aria-label="Carte du corps : touchez une zone">
+    <svg viewBox={`-96 -6 392 ${h + 12}`} role="group" aria-label="Carte du corps : touche une zone">
       {/* La clé force le remontage : la silhouette apparaît en fondu quand on change de public. */}
       <g key={audience} style={{ animation: 'fade .5s both' }}>
         <Figure kind="back" gender={gender} />
