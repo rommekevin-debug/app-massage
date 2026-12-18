@@ -269,13 +269,6 @@ export function Composer() {
                 ))}
               </ol>
 
-              <p className="small faint" style={{ textAlign: 'center' }}>
-                Composé selon les protocoles publiés : ouverture et fin par effleurages, du superficiel au profond, de 30 s à 2 min par geste. Sources : page{' '}
-                <button type="button" className="link-btn" style={{ padding: 0, fontSize: 'inherit' }} onClick={() => navigate('/securite')}>
-                  Sécurité
-                </button>
-                .
-              </p>
             </>
           )}
         </div>
