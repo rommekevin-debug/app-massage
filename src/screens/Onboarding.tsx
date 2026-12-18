@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Logo } from '../components/Icon';
+import { AppName, Logo } from '../components/Icon';
 import { Figure } from '../figures/Figure';
 import { navigate } from '../lib/router';
 import { setPrefs } from '../lib/store';
@@ -65,9 +65,9 @@ export function Onboarding() {
   return (
     <main className="onb">
       <div className="onb-top">
-        <span className="brand">
-          <Logo size={32} />
-          Paume
+        <span className="brand big">
+          <Logo size={42} />
+          <AppName />
         </span>
         {i < last && (
           <button type="button" className="link-btn" onClick={finish}>

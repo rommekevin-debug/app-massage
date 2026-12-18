@@ -85,10 +85,21 @@ export const CATEGORY_ICON: Record<CategoryId, IconName> = {
 
 /**
  * Logo : un « P. » penché (la lettre de la police de l'appli) sur fond crème ; le point doré est le point de contact.
- * Mêmes couleurs dans les deux thèmes, comme l'icône de l'appli.
+ * Couleurs du thème (variables --logo-* de styles.css) : crème et terre cuite en clair, graphite et cuivre clair en sombre.
  */
 const LOGO_P =
   'M27.65 37.18V31.57H34.64Q35.99 31.57 37.07 31.02Q38.16 30.47 38.8 29.41Q39.45 28.36 39.45 26.85Q39.45 25.35 38.8 24.29Q38.16 23.23 37.07 22.68Q35.99 22.14 34.64 22.14H27.65V16.52H35.67Q38.78 16.52 41.26 17.78Q43.75 19.03 45.2 21.34Q46.65 23.65 46.65 26.85Q46.65 30.02 45.2 32.35Q43.75 34.67 41.26 35.92Q38.78 37.18 35.67 37.18ZM22.11 49V16.52H29.35V49Z';
+
+/** Nom de l'application, avec le P penché comme dans le logo. Partout où le nom s'affiche. */
+export function AppName() {
+  return (
+    <span className="app-name" aria-label="Paume">
+      <span aria-hidden="true">
+        <span className="brand-p">P</span>aume
+      </span>
+    </span>
+  );
+}
 
 export function Logo({ size = 34 }: { size?: number }) {
   const id = useId().replace(/:/g, '');
@@ -96,8 +107,8 @@ export function Logo({ size = 34 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <defs>
         <linearGradient id={`${id}t`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FBF1E8" />
-          <stop offset="1" stopColor="#EFD9C8" />
+          <stop offset="0" style={{ stopColor: 'var(--logo-bg1)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--logo-bg2)' }} />
         </linearGradient>
         <radialGradient id={`${id}d`} cx=".35" cy=".3" r=".75">
           <stop offset="0" stopColor="#F2BE78" />
@@ -105,8 +116,8 @@ export function Logo({ size = 34 }: { size?: number }) {
         </radialGradient>
       </defs>
       <rect width="64" height="64" rx="18" fill={`url(#${id}t)`} />
-      <rect x=".75" y=".75" width="62.5" height="62.5" rx="17.3" fill="none" stroke="#9C4A2E" strokeOpacity=".16" strokeWidth="1.5" />
-      <g transform="rotate(-14 32 32) translate(-3.5 0)" fill="#9C4A2E">
+      <rect x=".75" y=".75" width="62.5" height="62.5" rx="17.3" fill="none" style={{ stroke: 'var(--logo-edge)' }} strokeWidth="1.5" />
+      <g transform="rotate(-14 32 32) translate(-3.5 0)" style={{ fill: 'var(--logo-p)' }}>
         <path d={LOGO_P} />
         <circle cx="45" cy="45.6" r="4.6" fill={`url(#${id}d)`} />
       </g>

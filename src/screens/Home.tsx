@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { BodyMap } from '../components/BodyMap';
-import { CATEGORY_ICON, Icon, Logo } from '../components/Icon';
+import { AppName, CATEGORY_ICON, Icon, Logo } from '../components/Icon';
 import { MassageCard } from '../components/MassageCard';
 import { Segmented, Sheet } from '../components/ui';
 import { AUDIENCES, CATEGORIES, zoneLabel } from '../data/catalog';
@@ -27,12 +27,9 @@ export function Home() {
         <div className="stack">
           <section className="welcome" aria-labelledby="welcome-title">
             <div className="welcome-bar">
-              <span className="brand big" aria-label="Paume">
+              <span className="brand big">
                 <Logo size={42} />
-                <span aria-hidden="true">
-                  {/* P penché comme celui du logo, rapproché du « a ». */}
-                  <span className="brand-p">P</span>aume
-                </span>
+                <AppName />
               </span>
               <button type="button" className="link-btn row" style={{ gap: 6 }} onClick={() => navigate('/securite')}>
                 <Icon name="shield" size={18} />

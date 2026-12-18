@@ -16,6 +16,10 @@
   --deep: #5e2816;
   --on: #ffffff;
   --soft: rgba(156, 74, 46, 0.12);
+  --logo-bg1: #fbf1e8;
+  --logo-bg2: #efd9c8;
+  --logo-p: #9c4a2e;
+  --logo-edge: rgba(156, 74, 46, 0.16);
   --glow: rgba(156, 74, 46, 0.4);
   --ok: #4f7a55;
   --warn: #a8571f;
@@ -49,6 +53,10 @@
   --deep: #9a6235;
   --on: #1b130b;
   --soft: rgba(233, 178, 124, 0.15);
+  --logo-bg1: #343a44;
+  --logo-bg2: #1c1f25;
+  --logo-p: #e9b27c;
+  --logo-edge: rgba(233, 178, 124, 0.22);
   --glow: rgba(233, 178, 124, 0.45);
   --ok: #8fc79a;
   --warn: #f0b072;
@@ -1077,15 +1085,16 @@ a {
   letter-spacing: -0.02em;
 }
 
-/* Accueil : nom en grand, P penché de -14° comme dans le logo, rapproché du « a ». */
+/* Accueil et présentation : nom en grand. */
 .brand.big {
   gap: 12px;
   font-size: 30px;
 }
 
+/* Nom de l'application : P penché de -14° comme dans le logo, rapproché du « a » (4 px à 30 px). */
 .brand-p {
   display: inline-block;
-  margin-right: -4px;
+  margin-right: -0.13em;
   transform: rotate(-14deg);
   transform-origin: 50% 85%;
 }

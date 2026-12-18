@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Icon, Logo, type IconName } from '../components/Icon';
+import { AppName, Icon, Logo, type IconName } from '../components/Icon';
 import { Segmented, Switch } from '../components/ui';
 import { navigate } from '../lib/router';
 import { setPrefs, usePrefs, type ThemePref } from '../lib/store';
@@ -66,7 +66,9 @@ export function Settings() {
 
         <div className="stack" style={{ alignItems: 'center', gap: 10, padding: '18px 10px 0', textAlign: 'center' }}>
           <Logo size={40} />
-          <p className="small faint">Paume · version 1.0</p>
+          <p className="small faint">
+            <AppName /> · version 1.0
+          </p>
         </div>
       </div>
     </main>
