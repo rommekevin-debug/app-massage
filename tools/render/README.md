@@ -27,7 +27,9 @@ node shoot.cjs hands '[{"gender":"elle","view":"hand","px":800,"hand":"flat","na
 python3 export.py
 ```
 
-- Réglages des vues (cadrage, lumières, vêtements découpés en short, yeux fermés) : `src/main.ts`.
+- Réglages des vues (cadrage, lumières, vêtements découpés en short, yeux fermés, visage du bébé) : `src/main.ts`.
+- Lissage : avant chaque rendu, la peau, les vêtements et les cheveux sont figés dans la pose puis subdivisés deux fois
+  (Loop, sur le maillage soudé), pour des contours arrondis. `window.__smooth = 0` dans la page désactive le lissage.
 - Poses (bras, doigts des six gestes de main) : `pose.js`.
 - `final/marks.json` donne la position des articulations dans chaque image et l'échelle (`upm`, unités par mètre).
   Si un cadrage change, reportez ces mesures dans `src/figures/warp.ts` (repères anatomiques)

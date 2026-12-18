@@ -75,12 +75,21 @@ async function getAvatar(gender: Who) {
     african: 0.1,
     asian: 0.1,
     caucasian: 0.8,
-    skin: elle ? 'young_caucasian_female2' : 'young_caucasian_male',
-    skinTint: elle ? '#f2d6c0' : '#f3dcc8',
+    // Bébé : texture sans maquillage (celle de la femme fardait les paupières).
+    skin: bebe ? ((window as any).__babySkin ?? 'young_caucasian_male') : elle ? 'young_caucasian_female2' : 'young_caucasian_male',
+    skinTint: bebe ? '#f6dccb' : elle ? '#f2d6c0' : '#f3dcc8',
     hair: bebe ? null : elle ? 'rehmanpolanski_hair_bun_brown' : 'short02',
     hairColor: elle ? '#3a2418' : '#2a1d16',
     eyebrowColor: bebe ? '#b8977a' : '#3a2418',
     clothes: ['female_sportsuit01'],
+    // Bébé : visage rond, menton effacé, yeux plus petits, sans sourcils d'adulte.
+    ...(bebe
+      ? {
+          eyebrows: null,
+          eyelashes: (window as any).__babyLashes ?? 'eyelashes01',
+          detail: { eyeSize: -0.5, faceFat: 0.15, headRound: 0.35, cheekVolume: 0.3, chinProminence: -0.35, ...((window as any).__babyDetail ?? {}) },
+        }
+      : {}),
   });
   avatars.set(gender, a);
   return a;
@@ -170,6 +179,165 @@ function setClip(a: HumanAvatar, gender: Who, view: View) {
   return [shortTop - 0.05 * k, shortBottom, hipW] as const;
 }
 
+
+/**
+ * Lissage : le maillage de MakeHuman est assez grossier, ses facettes se voient sur les contours en gros plan.
+ * Juste avant le rendu, on fige la pose de chaque maillage de peau ou de vêtement (squelette et expressions appliqués)
+ * et on le subdivise (Loop), ce qui arrondit les silhouettes. Les originaux sont masqués le temps du rendu.
+ */
+const smoothed = new THREE.Group();
+
+/**
+ * Subdivision de Loop sur un maillage soudé (une seule copie de chaque sommet, coutures de texture comprises) ;
+ * les coordonnées de texture suivent chaque coin de triangle, interpolées linéairement.
+ */
+function loopSubdivide(P: Float32Array, T: Uint32Array, UV: Float32Array | null) {
+  const nV = P.length / 3;
+  const nT = T.length / 3;
+  const ek = (a: number, b: number) => (a < b ? a * nV + b : b * nV + a);
+  const edges = new Map<number, number>(); // clé → indice d'arête
+  const eA: number[] = [], eB: number[] = [], eOpp: number[][] = [];
+  const triE = new Uint32Array(nT * 3);
+  for (let t = 0; t < nT; t++) {
+    for (let k = 0; k < 3; k++) {
+      const a = T[t * 3 + k], b = T[t * 3 + ((k + 1) % 3)], c = T[t * 3 + ((k + 2) % 3)];
+      const key = ek(a, b);
+      let e = edges.get(key);
+      if (e === undefined) { e = eA.length; edges.set(key, e); eA.push(a); eB.push(b); eOpp.push([]); }
+      eOpp[e].push(c);
+      triE[t * 3 + k] = e;
+    }
+  }
+  const nE = eA.length;
+  // Voisins de chaque sommet, et voisins de bord.
+  const nb: Set<number>[] = Array.from({ length: nV }, () => new Set());
+  const bnb: number[][] = Array.from({ length: nV }, () => []);
+  for (let e = 0; e < nE; e++) {
+    nb[eA[e]].add(eB[e]); nb[eB[e]].add(eA[e]);
+    if (eOpp[e].length !== 2) { bnb[eA[e]].push(eB[e]); bnb[eB[e]].push(eA[e]); }
+  }
+  const out = new Float32Array((nV + nE) * 3);
+  for (let v = 0; v < nV; v++) {
+    const o = v * 3;
+    if (bnb[v].length) {
+      if (bnb[v].length === 2) {
+        const [m, n] = bnb[v];
+        for (let i = 0; i < 3; i++) out[o + i] = 0.75 * P[o + i] + 0.125 * (P[m * 3 + i] + P[n * 3 + i]);
+      } else for (let i = 0; i < 3; i++) out[o + i] = P[o + i];
+      continue;
+    }
+    const n = nb[v].size;
+    const beta = n === 3 ? 3 / 16 : 3 / (8 * n);
+    for (let i = 0; i < 3; i++) {
+      let sum = 0;
+      for (const u of nb[v]) sum += P[u * 3 + i];
+      out[o + i] = (1 - n * beta) * P[o + i] + beta * sum;
+    }
+  }
+  for (let e = 0; e < nE; e++) {
+    const o = (nV + e) * 3, a = eA[e] * 3, b = eB[e] * 3;
+    const opp = eOpp[e];
+    if (opp.length === 2) {
+      const c = opp[0] * 3, d = opp[1] * 3;
+      for (let i = 0; i < 3; i++) out[o + i] = 0.375 * (P[a + i] + P[b + i]) + 0.125 * (P[c + i] + P[d + i]);
+    } else for (let i = 0; i < 3; i++) out[o + i] = 0.5 * (P[a + i] + P[b + i]);
+  }
+  const T2 = new Uint32Array(nT * 12);
+  const UV2 = UV ? new Float32Array(nT * 24) : null;
+  for (let t = 0; t < nT; t++) {
+    const [a, b, c] = [T[t * 3], T[t * 3 + 1], T[t * 3 + 2]];
+    const [ab, bc, ca] = [nV + triE[t * 3], nV + triE[t * 3 + 1], nV + triE[t * 3 + 2]];
+    T2.set([a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca], t * 12);
+    if (UV && UV2) {
+      const u = (k: number) => [UV[t * 6 + k * 2], UV[t * 6 + k * 2 + 1]];
+      const m = (x: number[], y: number[]) => [(x[0] + y[0]) / 2, (x[1] + y[1]) / 2];
+      const [ua, ub, uc] = [u(0), u(1), u(2)];
+      const [uab, ubc, uca] = [m(ua, ub), m(ub, uc), m(uc, ua)];
+      UV2.set([...ua, ...uab, ...uca, ...uab, ...ub, ...ubc, ...uca, ...ubc, ...uc, ...uab, ...ubc, ...uca], t * 24);
+    }
+  }
+  return { P: out, T: T2, UV: UV2 };
+}
+
+/** Géométrie finale : sommets dédoublés par coin (pour les coordonnées de texture), normales lissées sur le maillage soudé. */
+function toGeometry(P: Float32Array, T: Uint32Array, UV: Float32Array | null) {
+  const nV = P.length / 3;
+  const N = new Float32Array(nV * 3);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let t = 0; t < T.length; t += 3) {
+    const [i0, i1, i2] = [T[t], T[t + 1], T[t + 2]];
+    a.fromArray(P, i0 * 3); b.fromArray(P, i1 * 3); c.fromArray(P, i2 * 3);
+    c.sub(b); a.sub(b); c.cross(a);
+    for (const i of [i0, i1, i2]) { N[i * 3] += c.x; N[i * 3 + 1] += c.y; N[i * 3 + 2] += c.z; }
+  }
+  const pos = new Float32Array(T.length * 3), nor = new Float32Array(T.length * 3);
+  for (let k = 0; k < T.length; k++) {
+    const i = T[k] * 3;
+    const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1;
+    pos.set([P[i], P[i + 1], P[i + 2]], k * 3);
+    nor.set([N[i] / l, N[i + 1] / l, N[i + 2] / l], k * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  if (UV) g.setAttribute('uv', new THREE.BufferAttribute(UV, 2));
+  return g;
+}
+
+function bakeSmooth(root: THREE.Object3D) {
+  smoothed.clear();
+  const hidden: THREE.Object3D[] = [];
+  const iter = Number((window as any).__smooth ?? 2);
+  if (!iter) return () => {};
+  root.updateMatrixWorld(true);
+  root.traverse((o) => {
+    if (!(o instanceof THREE.SkinnedMesh) || !o.visible) return;
+    if (!(o.name === 'body' || o.name.startsWith('clothes-') || o.name.startsWith('hair'))) return;
+    const g = o.geometry;
+    const n = g.attributes.position.count;
+    const pos = new Float32Array(n * 3);
+    const v = new THREE.Vector3();
+    for (let i = 0; i < n; i++) {
+      o.getVertexPosition(i, v);
+      v.applyMatrix4(o.matrixWorld);
+      pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z;
+    }
+    // Soudure : un indice par position (les coutures de texture dédoublent les sommets).
+    const weld = new Map<string, number>();
+    const wid = new Uint32Array(n);
+    const P: number[] = [];
+    for (let i = 0; i < n; i++) {
+      const k = `${Math.round(pos[i * 3] * 1e6)},${Math.round(pos[i * 3 + 1] * 1e6)},${Math.round(pos[i * 3 + 2] * 1e6)}`;
+      let j = weld.get(k);
+      if (j === undefined) { j = weld.size; weld.set(k, j); P.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); }
+      wid[i] = j;
+    }
+    const idx = g.index ? (g.index.array as ArrayLike<number>) : Array.from({ length: n }, (_, i) => i);
+    const end = Math.min(idx.length, g.drawRange.start + g.drawRange.count);
+    const tris = Math.floor((end - g.drawRange.start) / 3);
+    let T = new Uint32Array(tris * 3);
+    const uvA = g.attributes.uv as THREE.BufferAttribute | undefined;
+    let UV: Float32Array | null = uvA ? new Float32Array(tris * 6) : null;
+    for (let k = 0; k < tris * 3; k++) {
+      const vi = idx[g.drawRange.start + k];
+      T[k] = wid[vi];
+      if (uvA && UV) { UV[k * 2] = uvA.getX(vi); UV[k * 2 + 1] = uvA.getY(vi); }
+    }
+    let Pw = new Float32Array(P);
+    for (let it = 0; it < iter; it++) ({ P: Pw, T, UV } = loopSubdivide(Pw, T, UV));
+    const sub = toGeometry(Pw, T, UV);
+    const mesh = new THREE.Mesh(sub, o.material);
+    mesh.name = `${o.name}-smooth`;
+    mesh.castShadow = o.castShadow;
+    mesh.receiveShadow = o.receiveShadow;
+    mesh.renderOrder = o.renderOrder;
+    smoothed.add(mesh);
+    hidden.push(o);
+  });
+  hidden.forEach((o) => (o.visible = false));
+  return () => hidden.forEach((o) => (o.visible = true));
+}
+
 /** Repères anatomiques (têtes d'os) projetés dans l'image. */
 const LANDMARKS = [
   'Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand', 'LeftHandMiddle1', 'LeftHandMiddle3',
@@ -215,6 +383,18 @@ async function render(o: Opts) {
   const closed = o.view === 'face' || o.view === 'baby' ? 1 : 0;
   a.setExpression('eyeBlinkLeft', closed);
   a.setExpression('eyeBlinkRight', closed);
+  if (o.gender === 'bebe') {
+    // Léger sourire de bébé endormi ; peau unie et douce (la texture d'adulte maquillait les paupières).
+    a.setExpression('mouthSmile', (window as any).__babySmile ?? 0.15);
+    const skin = (a as unknown as { skinMat: THREE.MeshStandardMaterial }).skinMat;
+    if ((window as any).__babyFlat === 1) {
+      skin.map = null;
+      skin.normalMap = null;
+      skin.color.set((window as any).__babyColor ?? '#f0c9ae');
+      skin.roughness = 0.62;
+      skin.needsUpdate = true;
+    }
+  }
   a.group.traverse((m) => { if (m instanceof THREE.Mesh) { m.castShadow = !m.name.startsWith('hair') && !m.name.startsWith('eye'); m.receiveShadow = true; } });
   a.group.updateMatrixWorld(true);
 
@@ -322,7 +502,10 @@ async function render(o: Opts) {
   const px = o.px;
   renderer.setPixelRatio(1);
   renderer.setSize(px, Math.round((px * H) / W));
+  const restore = bakeSmooth(a.group);
+  scene.add(smoothed);
   renderer.render(scene, cam);
+  restore();
 
   const toUnits = (v: THREE.Vector3) => {
     const p = v.clone().project(cam);

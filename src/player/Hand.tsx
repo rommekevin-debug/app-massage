@@ -17,14 +17,14 @@ type Sprite = {
   at: readonly [number, number];
 };
 const SPRITES: Record<HandPose, Sprite> = {
-  flat: { img: 'flat', box: [68.8, 46, 64.2, 142], at: [116, 112] },
-  thumb: { img: 'thumb', box: [72.5, 72.8, 84.5, 115.2], at: [154.3, 116.3] },
-  tips: { img: 'tips', box: [72.5, 71.2, 59.2, 116.8], at: [121.5, 79.2] },
-  open: { img: 'open', box: [70.8, 53, 82.2, 135], at: [130.2, 80.9] },
-  closed: { img: 'closed', box: [72.8, 75.5, 59.8, 112.5], at: [130.2, 80.9] },
-  fist: { img: 'fist', box: [73.2, 83.8, 56.2, 104.2], at: [96.7, 94.8] },
+  flat: { img: 'flat', box: [68.8, 46, 64, 142], at: [116, 112] },
+  thumb: { img: 'thumb', box: [73, 73, 84, 115], at: [154.3, 116.3] },
+  tips: { img: 'tips', box: [72.8, 71.5, 58.8, 116.5], at: [121.5, 79.2] },
+  open: { img: 'open', box: [71, 53.2, 81.8, 134.8], at: [130.2, 80.9] },
+  closed: { img: 'closed', box: [73.2, 75.8, 59, 112.2], at: [130.2, 80.9] },
+  fist: { img: 'fist', box: [73.8, 84, 55.2, 104], at: [96.7, 94.8] },
   // Avant-bras : la même main fermée, mais c'est le haut de l'avant-bras qui suit le tracé.
-  forearm: { img: 'fist', box: [73.2, 83.8, 56.2, 104.2], at: [101, 168] },
+  forearm: { img: 'fist', box: [73.8, 84, 55.2, 104], at: [101, 168] },
 };
 
 const IMAGES = [...new Set(Object.values(SPRITES).map((s) => s.img))];
