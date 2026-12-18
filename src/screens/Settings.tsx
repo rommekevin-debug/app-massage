@@ -36,7 +36,7 @@ function Row({ icon, title, sub, children, onClick }: { icon: IconName; title: s
 export function Settings() {
   const prefs = usePrefs();
   return (
-    <main className="screen">
+    <main className="screen narrow">
       <div className="stack">
         <header>
           <p className="eyebrow">Préférences</p>

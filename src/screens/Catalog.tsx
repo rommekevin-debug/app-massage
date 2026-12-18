@@ -71,7 +71,11 @@ export function Catalog() {
         {blurb && <p className="lead" style={{ marginTop: -6 }}>{blurb}</p>}
 
         {list.length ? (
-          list.map((m) => <MassageCard key={m.id} m={m} />)
+          <div className="card-grid">
+            {list.map((m) => (
+              <MassageCard key={m.id} m={m} />
+            ))}
+          </div>
         ) : (
           <div className="card empty">
             <span className="ico">

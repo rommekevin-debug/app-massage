@@ -1,15 +1,13 @@
 import type { ReactNode } from 'react';
 import { Icon } from '../components/Icon';
+import { Preview } from '../components/Preview';
 import { Bullets, Pressure } from '../components/ui';
 import { PRESSURE_LABEL, TECHNIQUES, categoryLabel } from '../data/catalog';
-import { durationLabel, heroStep, totalSeconds } from '../data/massages';
-import { VIEWBOX } from '../figures/geometry';
-import type { Camera, Massage, TechniqueId } from '../data/types';
+import { durationLabel, totalSeconds } from '../data/massages';
+import type { Massage, TechniqueId } from '../data/types';
 import { goBack, navigate } from '../lib/router';
 import { toggleFavorite, usePrefs } from '../lib/store';
 import { clock } from '../lib/time';
-import { Stage } from '../player/Stage';
-import { useLoopClock } from '../player/usePlayer';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -20,29 +18,18 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Élargit le cadre d'une étape pour l'en-tête de la fiche, sans sortir de la figure. */
-function widen([x, y, w, h]: Camera, [W, H]: readonly [number, number], k = 1.3): Camera {
-  const nw = Math.min(W, w * k);
-  const nh = Math.min(H, h * k);
-  const nx = Math.min(Math.max(0, x + w / 2 - nw / 2), W - nw);
-  const ny = Math.min(Math.max(0, y + h / 2 - nh / 2), H - nh);
-  return [nx, ny, nw, nh];
-}
-
 export function Detail({ m }: { m: Massage }) {
   const { favorites, audience } = usePrefs();
   const fav = favorites.includes(m.id);
-  const t = useLoopClock();
-  const hs = heroStep(m);
   const total = totalSeconds(m);
   const techniques = [...new Set(m.steps.map((s) => s.technique))] as TechniqueId[];
   const maxPressure = Math.max(...m.steps.map((s) => s.pressure)) as 1 | 2 | 3;
 
   return (
-    <main className="screen no-tabs">
+    <main className="screen no-tabs narrow">
       <div className="stack" style={{ gap: 18 }}>
         <div className="hero">
-          <Stage kind={m.figure} gender={audience === 'lui' ? 'lui' : 'elle'} cam={widen(hs.cam, VIEWBOX[m.figure])} zones={hs.zones} strokes={hs.strokes} hands={hs.hands} t={t} inset={0.1} label={`Aperçu animé : ${hs.title}`} className="hero-stage" />
+          <Preview m={m} gender={audience === 'lui' ? 'lui' : 'elle'} className="hero-stage" />
           <div className="hero-bar">
             <button type="button" className="icon-btn glass" aria-label="Retour" onClick={() => goBack('/massages')}>
               <Icon name="back" />

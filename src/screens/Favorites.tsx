@@ -29,7 +29,11 @@ export function Favorites() {
           </div>
         )}
         {list.length ? (
-          list.map((m) => <MassageCard key={m.id} m={m} />)
+          <div className="card-grid">
+            {list.map((m) => (
+              <MassageCard key={m.id} m={m} />
+            ))}
+          </div>
         ) : (
           <div className="card empty">
             <span className="ico">

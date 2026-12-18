@@ -5,7 +5,7 @@ import { goBack } from '../lib/router';
 
 export function Safety() {
   return (
-    <main className="screen no-tabs">
+    <main className="screen no-tabs narrow">
       <div className="stack">
         <div className="row">
           <button type="button" className="icon-btn" aria-label="Retour" onClick={() => goBack('/reglages')}>

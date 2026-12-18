@@ -109,64 +109,66 @@ export function Player({ m }: { m: Massage }) {
         )}
       </div>
 
-      <div className="segbar" role="group" aria-label="Étapes">
-        {m.steps.map((s, i) => {
-          const f = i < index ? 1 : i > index ? 0 : Math.min(1, p.stepElapsed / s.seconds);
-          return (
-            <button
-              key={i}
-              type="button"
-              className={i === index ? 'cur' : undefined}
-              style={{ flex: s.seconds }}
-              aria-label={`Aller à l’étape ${i + 1} : ${s.title}`}
-              aria-current={i === index ? 'step' : undefined}
-              onClick={() => p.goTo(i)}
-            >
-              <span className="fill" style={{ width: `${f * 100}%` }} />
-            </button>
-          );
-        })}
-      </div>
-
-      <section className="step-info">
-        <Wheel
-          mode={mode}
-          onToggle={() => setMode((v) => (v === 'step' ? 'total' : 'step'))}
-          progress={mode === 'step' ? p.stepElapsed / step.seconds : p.elapsed / p.total}
-          remaining={mode === 'step' ? p.stepRemaining : p.remaining}
-          marks={p.starts.map((s) => s / p.total)}
-          current={index}
-          seconds={p.elapsed}
-        />
-        <div style={{ minWidth: 0 }}>
-          <p className="eyebrow" style={{ color: 'var(--accent)' }}>
-            {TECHNIQUES[step.technique].label}
-          </p>
-          <h1 className="t" style={{ marginTop: 4 }} key={index}>
-            {step.title}
-          </h1>
+      <div className="player-side">
+        <div className="segbar" role="group" aria-label="Étapes">
+          {m.steps.map((s, i) => {
+            const f = i < index ? 1 : i > index ? 0 : Math.min(1, p.stepElapsed / s.seconds);
+            return (
+              <button
+                key={i}
+                type="button"
+                className={i === index ? 'cur' : undefined}
+                style={{ flex: s.seconds }}
+                aria-label={`Aller à l’étape ${i + 1} : ${s.title}`}
+                aria-current={i === index ? 'step' : undefined}
+                onClick={() => p.goTo(i)}
+              >
+                <span className="fill" style={{ width: `${f * 100}%` }} />
+              </button>
+            );
+          })}
         </div>
-      </section>
 
-      <div key={`txt${index}`} style={{ animation: 'rise .45s var(--ease) both' }}>
-        <p className="step-text">{step.text}</p>
-        {step.tip && (
-          <p className="step-tip">
-            <Icon name="bulb" size={16} />
-            {step.tip}
-          </p>
-        )}
+        <section className="step-info">
+          <Wheel
+            mode={mode}
+            onToggle={() => setMode((v) => (v === 'step' ? 'total' : 'step'))}
+            progress={mode === 'step' ? p.stepElapsed / step.seconds : p.elapsed / p.total}
+            remaining={mode === 'step' ? p.stepRemaining : p.remaining}
+            marks={p.starts.map((s) => s / p.total)}
+            current={index}
+            seconds={p.elapsed}
+          />
+          <div style={{ minWidth: 0 }}>
+            <p className="eyebrow" style={{ color: 'var(--accent)' }}>
+              {TECHNIQUES[step.technique].label}
+            </p>
+            <h1 className="t" style={{ marginTop: 4 }} key={index}>
+              {step.title}
+            </h1>
+          </div>
+        </section>
+
+        <div key={`txt${index}`} style={{ animation: 'rise .45s var(--ease) both' }}>
+          <p className="step-text">{step.text}</p>
+          {step.tip && (
+            <p className="step-tip">
+              <Icon name="bulb" size={16} />
+              {step.tip}
+            </p>
+          )}
+        </div>
+
+        <nav className="controls" aria-label="Commandes du guide">
+          <Ctl icon="restart" label="Début" onClick={p.restart} />
+          <Ctl icon="prev" label="Précédente" onClick={p.prev} />
+          <button type="button" className={`play${status === 'ready' ? ' idle' : ''}`} aria-label={running || status === 'countdown' ? 'Pause' : 'Lecture'} onClick={p.toggle}>
+            <Icon name={running || status === 'countdown' ? 'pause' : 'play'} size={30} stroke={running || status === 'countdown' ? 2.6 : 1.8} />
+          </button>
+          <Ctl icon="next" label="Suivante" onClick={p.next} disabled={index === last} />
+          <Ctl icon="stop" label="Arrêter" onClick={p.stop} disabled={status === 'ready' && p.elapsed === 0} />
+        </nav>
       </div>
-
-      <nav className="controls" aria-label="Commandes du guide">
-        <Ctl icon="restart" label="Début" onClick={p.restart} />
-        <Ctl icon="prev" label="Précédente" onClick={p.prev} />
-        <button type="button" className={`play${status === 'ready' ? ' idle' : ''}`} aria-label={running || status === 'countdown' ? 'Pause' : 'Lecture'} onClick={p.toggle}>
-          <Icon name={running || status === 'countdown' ? 'pause' : 'play'} size={30} stroke={running || status === 'countdown' ? 2.6 : 1.8} />
-        </button>
-        <Ctl icon="next" label="Suivante" onClick={p.next} disabled={index === last} />
-        <Ctl icon="stop" label="Arrêter" onClick={p.stop} disabled={status === 'ready' && p.elapsed === 0} />
-      </nav>
     </main>
   );
 }
