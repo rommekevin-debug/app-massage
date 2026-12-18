@@ -25,7 +25,7 @@ def save(im, path, width):
 
 
 # Corps : 1000 px de large, net en gros plan sur téléphone pour un poids raisonnable.
-for name, out in [('elle-back', 'elle-back'), ('lui-back', 'lui-back'), ('elle-face', 'elle-face'), ('lui-face', 'lui-face'), ('bebe-baby', 'bebe')]:
+for name, out in [('elle-back', 'elle-back'), ('lui-back', 'lui-back'), ('elle-face', 'elle-face'), ('lui-face', 'lui-face')]:
     save(Image.open(HERE / 'final' / f'{name}.png').convert('RGBA'), FIG / f'{out}.webp', 1000)
 
 # Plantes : un seul pied est rendu ; on le recadre pour qu'il aille de y = 18 à y = 226 (sur 240),

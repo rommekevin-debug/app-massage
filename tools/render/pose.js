@@ -1,14 +1,4 @@
 window.__pose = (rot, view, hand) => {
-  if (view === 'baby') {
-    const A = window.__bA ?? 0.12;
-    rot('LeftArm', 0, 0, A);
-    rot('RightArm', 0, 0, -A);
-    rot('LeftForeArm', 0, 0, window.__bF ?? 0.2);
-    rot('RightForeArm', 0, 0, -(window.__bF ?? 0.2));
-    rot('LeftUpLeg', 0, 0, window.__bL ?? 0.1);
-    rot('RightUpLeg', 0, 0, -(window.__bL ?? 0.1));
-    return;
-  }
   if (view === 'hand') {
     const T = window.__test;
     if (T) for (const [n, x, y, z] of T) rot(n, x, y, z);

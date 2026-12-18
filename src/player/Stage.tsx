@@ -70,7 +70,7 @@ export function Stage({ kind, gender, cam: rawCam, zones: rawZones, strokes: raw
     };
   }, [kind, gender, rawCam, rawZones, rawStrokes]);
   const contact = contactFor(hands);
-  const hand: HandCtx = { scale: handScale(kind, gender), base: (x, y) => baseAngle(kind, x, y), shadowId, contact };
+  const hand: HandCtx = { scale: handScale(kind, gender), base: (x) => baseAngle(kind, x), shadowId, contact };
   const [ready, setReady] = useState(false);
   useLayoutEffect(() => {
     if (!size || ready) return;

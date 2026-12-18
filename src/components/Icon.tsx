@@ -40,7 +40,6 @@ const PATHS = {
   bolt: 'M13 3 5.5 13.5H11L10 21l8-11h-5.5z',
   wave: 'M3 9c3 0 3-3 6-3s3 3 6 3 3-3 6-3M3 15c3 0 3-3 6-3s3 3 6 3 3-3 6-3',
   lotus: 'M12 19c-4 0-8-2.5-9-6 3 0 5.2.8 6.6 2M12 19c4 0 8-2.5 9-6-3 0-5.2.8-6.6 2M12 19c-2.2-1.6-3.5-4.2-3.5-7S10 6.8 12 5c2 1.8 3.5 4.2 3.5 7s-1.3 5.4-3.5 7z',
-  baby: 'M12 20a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 6c0-1.6 1-2.5 2.3-2.5M9.5 12h.01M14.5 12h.01M10 15.2c1.2.9 2.8.9 4 0',
 } as const;
 
 export type IconName = keyof typeof PATHS;
@@ -81,7 +80,6 @@ export const CATEGORY_ICON: Record<CategoryId, IconName> = {
   sportif: 'bolt',
   tonique: 'wave',
   traditions: 'lotus',
-  bebe: 'baby',
 };
 
 /**

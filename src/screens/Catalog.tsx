@@ -56,7 +56,7 @@ export function Catalog() {
         <label className="search">
           <Icon name="search" size={20} />
           <span className="sr-only">Rechercher un massage</span>
-          <input type="search" placeholder="Rechercher : shiatsu, nuque, bébé…" value={q} onChange={(e) => update({ q: e.target.value })} enterKeyHint="search" />
+          <input type="search" placeholder="Rechercher : shiatsu, nuque, pieds…" value={q} onChange={(e) => update({ q: e.target.value })} enterKeyHint="search" />
           {q && (
             <button type="button" className="link-btn" style={{ padding: 6 }} aria-label="Effacer la recherche" onClick={() => update({ q: '' })}>
               <Icon name="close" size={18} />

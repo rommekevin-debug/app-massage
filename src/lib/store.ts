@@ -20,7 +20,11 @@ const DEFAULTS: Prefs = { onboarded: false, audience: 'elle', favorites: [], the
 function load(): Prefs {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? { ...DEFAULTS, ...(JSON.parse(raw) as Partial<Prefs>) } : DEFAULTS;
+    if (!raw) return DEFAULTS;
+    const p = { ...DEFAULTS, ...(JSON.parse(raw) as Partial<Prefs>) };
+    // Public qui n'existe plus (l'ancien « bébé ») : on revient au défaut.
+    if (p.audience !== 'elle' && p.audience !== 'lui') p.audience = DEFAULTS.audience;
+    return p;
   } catch {
     return DEFAULTS;
   }

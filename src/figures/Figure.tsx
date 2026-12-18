@@ -13,7 +13,6 @@ const FILE: Record<FigureKind, (g: Gender) => string> = {
   back: (g) => `${g}-back`,
   face: (g) => `${g}-face`,
   soles: (g) => `${g}-soles`,
-  baby: () => 'bebe',
 };
 
 export const figureSrc = (kind: FigureKind, gender: Gender) => `${import.meta.env.BASE_URL}figures/${FILE[kind](gender)}.webp`;

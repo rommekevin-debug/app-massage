@@ -7,11 +7,10 @@ import { MASSAGES, durationLabel, totalSeconds } from './massages';
 
 /** Fourchettes de durée par niveau, en minutes (voir Level dans types.ts). */
 const MINUTES = { Débutant: [15, 25], Intermédiaire: [25, 45], Expérimenté: [45, 80] } as const;
-const BABY_MINUTES = { Débutant: [10, 15], Intermédiaire: [15, 25], Expérimenté: [15, 25] } as const;
 
 describe('catalogue', () => {
   it('propose les trois niveaux, en nombre', () => {
-    expect(MASSAGES.length).toBeGreaterThanOrEqual(30);
+    expect(MASSAGES.length).toBeGreaterThanOrEqual(26);
     for (const l of ['Débutant', 'Intermédiaire', 'Expérimenté'] as const) expect(MASSAGES.filter((m) => m.level === l).length, l).toBeGreaterThanOrEqual(6);
   });
 
@@ -35,7 +34,7 @@ describe('catalogue', () => {
     const titles = m.steps.map((s) => s.title);
     expect(new Set(titles).size, 'titres d’étapes en double').toBe(titles.length);
     expect(m.steps.length).toBeGreaterThanOrEqual(5);
-    const [min, max] = m.audience.includes('bebe') ? BABY_MINUTES[m.level] : MINUTES[m.level];
+    const [min, max] = MINUTES[m.level];
     expect(totalSeconds(m) / 60, 'durée hors de la fourchette du niveau').toBeGreaterThanOrEqual(min);
     expect(totalSeconds(m) / 60, 'durée hors de la fourchette du niveau').toBeLessThanOrEqual(max);
     const [W, H] = VIEWBOX[m.figure];
@@ -71,7 +70,7 @@ describe('outils', () => {
   });
 
   it('recale les coordonnées sur le corps rendu, symétriquement', () => {
-    for (const kind of ['back', 'face', 'soles', 'baby'] as const) {
+    for (const kind of ['back', 'face', 'soles'] as const) {
       for (const g of ['elle', 'lui'] as const) {
         const w = warpFor(kind, g);
         const [x, y] = w(80, 120);

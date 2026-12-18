@@ -21,11 +21,6 @@ export const FACE_LOW: Camera = [20, 86, 160, 110];
 export const SOLES_FULL: Camera = [0, 8, 200, 232];
 export const SOLES_TOES: Camera = [10, 8, 180, 110];
 export const SOLES_HEEL: Camera = [10, 140, 180, 98];
-export const BABY_FULL: Camera = [0, 0, 200, 300];
-export const BABY_BELLY: Camera = [30, 96, 140, 124];
-export const BABY_LEGS: Camera = [10, 176, 180, 118];
-export const BABY_ARMS: Camera = [0, 84, 200, 120];
-export const BABY_FACE: Camera = [36, 14, 128, 100];
 
 /** Grand effleurage du dos : remonte le long de la colonne, s'ouvre sur l'épaule, redescend par le flanc. */
 export const BACK_LOOP = 'M94 200 C93 150 92 110 78 82 C70 86 68 120 72 160 C74 180 82 196 94 200';
@@ -180,25 +175,4 @@ export const G = {
   bouche: { cam: FACE_LOW, zones: [{ x: 88, y: 136, r: 6, mirror: true }], strokes: [{ kind: 'circle', x: 88, y: 136, r: 3, mirror: true, cycle: 1.6 }] },
   couCote: { cam: FACE_LOW, strokes: [{ kind: 'glide', d: 'M62 130 C64 148 66 162 68 176', mirror: true, cycle: 3.5 }] },
   oreilles: { cam: FACE_MID, strokes: [{ kind: 'press', x: 52, y: 108, mirror: true, cycle: 2 }] },
-
-  // ---- Bébé, allongé sur le dos ----
-  bebeContact: { cam: BABY_FULL, strokes: [{ kind: 'hold', x: 100, y: 128, r: 20 }] },
-  bebeVentreContact: { cam: BABY_FULL, strokes: [{ kind: 'hold', x: 100, y: 166, r: 20 }] },
-  bebeLivre: { cam: BABY_ARMS, strokes: [{ kind: 'glide', d: 'M100 124 C92 118 82 114 72 116', mirror: true, cycle: 2.5 }] },
-  bebeTorseCroise: { cam: BABY_ARMS, strokes: [{ kind: 'glide', d: 'M86 150 C94 138 102 128 114 118', mirror: true, cycle: 3 }] },
-  bebeBrasTraite: { cam: BABY_ARMS, strokes: [{ kind: 'glide', d: 'M74 116 C62 126 50 142 44 160', mirror: true, cycle: 2.5 }] },
-  bebeBrasEssorage: { cam: BABY_ARMS, zones: [{ x: 58, y: 138, r: 8, mirror: true }], strokes: [{ kind: 'knead', x: 58, y: 138, r: 4, mirror: true, cycle: 1.8 }] },
-  bebeMains: { cam: BABY_ARMS, zones: [{ x: 44, y: 166, r: 6, mirror: true }], strokes: [{ kind: 'circle', x: 44, y: 166, r: 3, mirror: true, cycle: 1.4 }] },
-  bebeBrasCroises: { cam: BABY_ARMS, strokes: [{ kind: 'glide', d: 'M48 150 C64 146 80 142 96 140', mirror: true, cycle: 3 }] },
-  bebeVentreVagues: { cam: BABY_BELLY, strokes: [{ kind: 'glide', d: 'M100 140 C100 152 100 166 100 184', cycle: 2.2 }] },
-  bebeVentreCercles: { cam: BABY_BELLY, zones: [{ x: 100, y: 168, r: 22 }], strokes: [{ kind: 'circle', x: 100, y: 168, r: 16, cycle: 3.5 }] },
-  bebeJambesTraite: { cam: BABY_LEGS, strokes: [{ kind: 'glide', d: 'M86 202 C76 214 64 228 60 248 C60 258 62 266 66 272', mirror: true, cycle: 2.5 }] },
-  bebeJambesRemontee: { cam: BABY_LEGS, strokes: [{ kind: 'glide', d: 'M66 272 C62 266 60 258 60 248 C64 228 76 214 86 202', mirror: true, cycle: 2.5 }] },
-  bebeJambesEssorage: { cam: BABY_LEGS, zones: [{ x: 72, y: 232, r: 9, mirror: true }], strokes: [{ kind: 'knead', x: 72, y: 232, r: 5, mirror: true, cycle: 1.8 }] },
-  bebeJambesCroisees: { cam: BABY_LEGS, strokes: [{ kind: 'glide', d: 'M66 268 C78 256 92 248 106 242', mirror: true, cycle: 3 }] },
-  bebePlantes: { cam: BABY_LEGS, zones: [{ x: 66, y: 274, r: 6, mirror: true }], strokes: [{ kind: 'circle', x: 66, y: 274, r: 3, mirror: true, cycle: 1.4 }] },
-  bebeOrteils: { cam: BABY_LEGS, strokes: [{ kind: 'press', x: 66, y: 280, mirror: true, cycle: 1.2 }] },
-  bebeVisage: { cam: BABY_FACE, strokes: [{ kind: 'glide', d: 'M97 46 C90 44 82 46 74 52', mirror: true, cycle: 2.5 }, { kind: 'glide', d: 'M97 80 C92 82 86 82 81 78', mirror: true, cycle: 2.5 }] },
-  bebeNez: { cam: BABY_FACE, strokes: [{ kind: 'glide', d: 'M98 54 C96 60 92 66 88 70', mirror: true, cycle: 2.5 }] },
-  bebeCaresse: { cam: BABY_FULL, strokes: [{ kind: 'glide', d: 'M80 112 C76 150 76 190 70 230 C66 250 66 262 66 272', mirror: true, cycle: 4 }] },
 } satisfies Record<string, Geste>;

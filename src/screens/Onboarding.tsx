@@ -16,7 +16,7 @@ const SLIDES = [
   },
   {
     title: 'Touchez une zone, trouvez le bon massage',
-    text: 'Dos, nuque, jambes ou ventre de bébé : la carte du corps vous propose les massages adaptés.',
+    text: 'Dos, nuque, jambes ou pieds : la carte du corps vous propose les massages adaptés.',
   },
   {
     title: 'Suivez le rythme, la roue compte pour vous',

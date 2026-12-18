@@ -14,7 +14,7 @@ export default defineConfig({
       manifest: {
         name: 'Paume — tutoriels de massage',
         short_name: 'Paume',
-        description: 'Tutoriels de massage animés, pas à pas : relaxant, sportif, traditions et bébé.',
+        description: 'Tutoriels de massage animés, pas à pas : relaxant, sportif, dos et nuque, traditions.',
         lang: 'fr',
         start_url: './',
         scope: './',

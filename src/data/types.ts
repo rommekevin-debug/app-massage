@@ -1,10 +1,10 @@
 /** Public visé par un massage, et silhouette affichée sur la carte du corps. */
-export type Audience = 'elle' | 'lui' | 'bebe';
+export type Audience = 'elle' | 'lui';
 
 /** Illustration utilisée par un massage. Chaque vue a son propre repère (voir src/figures). */
-export type FigureKind = 'back' | 'face' | 'soles' | 'baby';
+export type FigureKind = 'back' | 'face' | 'soles';
 
-export type CategoryId = 'relaxant' | 'tonique' | 'dos-nuque' | 'sportif' | 'traditions' | 'bebe';
+export type CategoryId = 'relaxant' | 'tonique' | 'dos-nuque' | 'sportif' | 'traditions';
 
 /** Zones de la carte du corps (accueil). */
 export type BodyZoneId =
@@ -15,13 +15,7 @@ export type BodyZoneId =
   | 'lombaires'
   | 'bras'
   | 'jambes'
-  | 'pieds'
-  | 'b-visage'
-  | 'b-torse'
-  | 'b-ventre'
-  | 'b-bras'
-  | 'b-jambes'
-  | 'b-pieds';
+  | 'pieds';
 
 export type TechniqueId =
   | 'contact'
@@ -81,7 +75,7 @@ export interface Step {
   strokes?: Stroke[];
 }
 
-/** Niveau de la personne qui masse. Règle les durées : 15 à 25 min, 25 à 45 min, 45 à 80 min (bébé : 10 à 25 min). */
+/** Niveau de la personne qui masse. Règle les durées : 15 à 25 min, 25 à 45 min, 45 à 80 min. */
 export type Level = 'Débutant' | 'Intermédiaire' | 'Expérimenté';
 
 export interface Massage {

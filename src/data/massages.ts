@@ -1,6 +1,6 @@
 import type { Level, Massage } from './types';
 
-import { BABY_ARMS, BABY_BELLY, BABY_FACE, BABY_FULL, BABY_LEGS, BACK_ARMS, BACK_FULL, BACK_LEGS, BACK_LOOP, BACK_LOWER, BACK_NECK, BACK_UPPER, FACE_FULL, FACE_MID, FACE_TOP, G, SOLES_FULL, SOLES_HEEL, SOLES_TOES } from './gestes';
+import { BACK_ARMS, BACK_FULL, BACK_LEGS, BACK_LOOP, BACK_LOWER, BACK_NECK, BACK_UPPER, FACE_FULL, FACE_MID, FACE_TOP, G, SOLES_FULL, SOLES_HEEL, SOLES_TOES } from './gestes';
 import { MASSAGES_V2 } from './massages-v2';
 
 /*
@@ -300,67 +300,6 @@ const V1: Massage[] = [
       { title: 'Talon', seconds: 180, technique: 'petrissage', hands: 'Doigts', pressure: 2, text: 'Pétrissez le talon à pleins doigts, comme pour l’assouplir.', cam: SOLES_HEEL, zones: [{ x: 63, y: 200, r: 14, mirror: true }], strokes: [{ kind: 'knead', x: 63, y: 200, r: 8, mirror: true, cycle: 1.6 }] },
       { title: 'Bord extérieur', seconds: 120, technique: 'effleurage', hands: 'Pouces', pressure: 1, text: 'Glissez le pouce le long du bord extérieur du pied, du petit orteil jusqu’au talon.', ...G.bordExterne },
       { title: 'Pieds enveloppés', seconds: 60, technique: 'contact', hands: 'Paumes', pressure: 1, text: 'Enveloppez de nouveau les pieds, puis couvrez-les d’une serviette.', cam: SOLES_FULL, strokes: [{ kind: 'hold', x: 63, y: 130, r: 22, mirror: true }] },
-    ],
-  },
-  {
-    id: 'bebe-ventre',
-    name: 'Bébé : ventre et confort digestif',
-    short: 'Cercles, « I Love U » et pédalage pour les petits ventres.',
-    category: 'bebe',
-    audience: ['bebe'],
-    figure: 'baby',
-    bodyZones: ['b-ventre', 'b-jambes'],
-    level: 'Débutant',
-    position: 'Bébé allongé sur le dos, sur une serviette chaude. Vous êtes face à lui, à sa hauteur.',
-    intro:
-      'Des gestes lents dans le sens des aiguilles d’une montre, qui suivent le trajet de l’intestin. Ce moment calme peut aider bébé à évacuer les gaz ; il ne remplace pas un avis médical.',
-    benefits: ['Moment de complicité', 'Peut soulager les gaz et les ballonnements'],
-    material: ['Huile végétale neutre, sans parfum (tournesol, par exemple)', 'Une serviette chaude', 'Une couche propre à portée de main'],
-    prep: [
-      'Attendez que le cordon soit tombé et que le nombril soit cicatrisé.',
-      'Massez à distance des repas, au moins 30 minutes après.',
-      'Pièce chaude, mains chaudes, aucune huile essentielle.',
-    ],
-    cautions: [
-      'Arrêtez si bébé pleure ou se crispe : vous réessaierez plus tard.',
-      'Consultez si les pleurs durent, en cas de fièvre, de vomissements ou si le ventre est dur et gonflé.',
-    ],
-    warnings: ['Nombril cicatrisé', 'Sans huile essentielle'],
-    steps: [
-      { title: 'Demander la permission', seconds: 60, technique: 'contact', hands: 'Paumes', pressure: 1, text: 'Frottez vos mains huilées, posez-les doucement sur son ventre. Regardez-le, parlez-lui.', cam: BABY_FULL, strokes: [{ kind: 'hold', x: 100, y: 166, r: 20 }] },
-      { title: 'Cercles dans le sens horaire', seconds: 150, technique: 'effleurage', hands: 'Paume à plat', pressure: 1, text: 'Paume à plat, dessinez de grands cercles autour du nombril, dans le sens des aiguilles d’une montre.', tip: 'Ce sens suit le trajet de l’intestin.', cam: BABY_BELLY, zones: [{ x: 100, y: 168, r: 22 }], strokes: [{ kind: 'circle', x: 100, y: 168, r: 16, cycle: 3.5 }] },
-      { title: 'Le « I Love U »', seconds: 180, technique: 'effleurage', hands: 'Bout des doigts', pressure: 1, text: 'Tracez un U à l’envers : remontez le long de son côté droit, traversez sous les côtes, redescendez le long de son côté gauche.', tip: 'Sur l’écran, son côté droit est à votre gauche.', cam: BABY_BELLY, strokes: [{ kind: 'glide', d: 'M82 190 C82 166 82 152 88 150 C96 148 104 148 112 150 C118 152 118 166 118 190', cycle: 4 }] },
-      { title: 'Pédalage', seconds: 150, technique: 'mobilisation', hands: 'Mains autour des chevilles', pressure: 1, text: 'Tenez ses chevilles et ramenez doucement un genou vers le ventre, puis l’autre, comme à vélo. 5 à 10 fois.', cam: BABY_LEGS, zones: [{ x: 66, y: 236, r: 12, mirror: true }], strokes: [{ kind: 'knead', x: 66, y: 236, r: 6, mirror: true, cycle: 2 }] },
-      { title: 'Genoux vers le ventre', seconds: 90, technique: 'mobilisation', hands: 'Mains sous les genoux', pressure: 1, text: 'Ramenez les deux genoux ensemble vers le ventre, tenez 5 secondes, relâchez. Sans forcer.', cam: BABY_FULL, strokes: [{ kind: 'glide', d: 'M66 240 C74 224 84 206 92 192', mirror: true, cycle: 5 }] },
-      { title: 'Cercles de fin', seconds: 90, technique: 'effleurage', hands: 'Paume à plat', pressure: 1, text: 'Revenez à quelques grands cercles lents, puis gardez la main posée un instant.', cam: BABY_BELLY, strokes: [{ kind: 'circle', x: 100, y: 168, r: 16, cycle: 4 }] },
-    ],
-  },
-  {
-    id: 'bebe-coucher',
-    name: 'Bébé : rituel du coucher',
-    short: 'Torse, membres et visage pour un endormissement serein.',
-    category: 'bebe',
-    audience: ['bebe'],
-    figure: 'baby',
-    bodyZones: ['b-torse', 'b-jambes', 'b-pieds', 'b-bras', 'b-visage'],
-    level: 'Débutant',
-    position: 'Bébé allongé sur le dos, sur une serviette chaude. Vous êtes face à lui, à sa hauteur.',
-    intro: 'Un enchaînement court et régulier, à refaire chaque soir au même moment : bébé apprend à y reconnaître le signal du coucher.',
-    benefits: ['Rituel rassurant avant le sommeil', 'Contact peau à peau'],
-    material: ['Huile végétale neutre, sans parfum', 'Une serviette chaude', 'Son pyjama, prêt'],
-    prep: ['Nombril cicatrisé, à distance des repas.', 'Pièce chaude, lumière douce, téléphone en silencieux.', 'Pas de massage pendant 48 h à l’endroit d’un vaccin.'],
-    cautions: ['Arrêtez s’il pleure ou détourne le regard : il vous dit stop.', 'Pas de massage s’il a de la fièvre ou s’il est malade.'],
-    warnings: ['Nombril cicatrisé', 'Sans huile essentielle'],
-    steps: [
-      { title: 'Contact et regard', seconds: 60, technique: 'contact', hands: 'Paumes', pressure: 1, text: 'Posez vos mains huilées sur son torse. Regardez-le et annoncez-lui le massage.', cam: BABY_FULL, strokes: [{ kind: 'hold', x: 100, y: 128, r: 20 }] },
-      { title: 'Livre ouvert', seconds: 90, technique: 'effleurage', hands: 'Paumes à plat', pressure: 1, text: 'Mains jointes au centre du torse, ouvrez-les vers les épaules comme on ouvre un livre.', cam: BABY_ARMS, strokes: [{ kind: 'glide', d: 'M100 124 C92 118 82 114 72 116', mirror: true, cycle: 2.5 }] },
-      { title: 'Jambes : traite indienne', seconds: 150, technique: 'effleurage', hands: 'Mains en anneau', pressure: 1, text: 'Entourez sa cuisse de vos mains et glissez jusqu’au pied, une main après l’autre.', cam: BABY_LEGS, strokes: [{ kind: 'glide', d: 'M86 202 C76 214 64 228 60 248 C60 258 62 266 66 272', mirror: true, cycle: 2.5 }] },
-      { title: 'Plante des pieds', seconds: 120, technique: 'friction', hands: 'Pouces', pressure: 1, text: 'Pouces sous la plante, petits cercles du talon vers les orteils.', cam: BABY_LEGS, zones: [{ x: 66, y: 274, r: 8, mirror: true }], strokes: [{ kind: 'circle', x: 66, y: 274, r: 3, mirror: true, cycle: 1.4 }] },
-      { title: 'Petits orteils', seconds: 60, technique: 'pression', hands: 'Pouce et index', pressure: 1, text: 'Faites rouler chaque orteil, très délicatement.', cam: BABY_LEGS, strokes: [{ kind: 'press', x: 66, y: 280, mirror: true, cycle: 1.2 }] },
-      { title: 'Bras : traite indienne', seconds: 120, technique: 'effleurage', hands: 'Mains en anneau', pressure: 1, text: 'Même geste sur les bras, de l’épaule jusqu’à la main.', cam: BABY_ARMS, strokes: [{ kind: 'glide', d: 'M74 116 C62 126 50 142 44 160', mirror: true, cycle: 2.5 }] },
-      { title: 'Ouvrir les mains', seconds: 60, technique: 'friction', hands: 'Pouces', pressure: 1, text: 'Ouvrez doucement ses petits poings et faites de petits cercles dans la paume.', cam: BABY_ARMS, zones: [{ x: 44, y: 166, r: 8, mirror: true }], strokes: [{ kind: 'circle', x: 44, y: 166, r: 3, mirror: true, cycle: 1.4 }] },
-      { title: 'Front et sourire', seconds: 60, technique: 'effleurage', hands: 'Pouces', pressure: 1, text: 'Pouces au milieu du front, glissez doucement vers les tempes. Puis dessinez un sourire au-dessus de sa bouche, du centre vers les joues.', tip: 'Évitez les yeux et ne mettez presque pas d’huile sur le visage.', cam: BABY_FACE, strokes: [{ kind: 'glide', d: 'M97 46 C90 44 82 46 74 52', mirror: true, cycle: 2.5 }, { kind: 'glide', d: 'M97 80 C92 82 86 82 81 78', mirror: true, cycle: 2.5 }] },
-      { title: 'Caresse de fin', seconds: 90, technique: 'effleurage', hands: 'Paumes', pressure: 1, text: 'De grandes caresses des épaules jusqu’aux pieds, puis enfilez-lui son pyjama.', cam: BABY_FULL, strokes: [{ kind: 'glide', d: 'M80 112 C76 150 76 190 70 230 C66 250 66 262 66 272', mirror: true, cycle: 4 }] },
     ],
   },
 ];

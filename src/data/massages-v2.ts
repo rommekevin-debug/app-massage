@@ -2,7 +2,7 @@ import { G } from './gestes';
 import type { Massage } from './types';
 
 /*
- * Massages ajoutés en V2 : grandes techniques connues (shiatsu, lomi-lomi, tui na, kobido, shantala…)
+ * Massages ajoutés en V2 : grandes techniques connues (shiatsu, lomi-lomi, tui na, kobido…)
  * et protocoles longs pour les personnes expérimentées. Versions de bien-être, sans visée thérapeutique.
  * Cadrages et gestes : voir gestes.ts.
  */
@@ -93,68 +93,8 @@ export const MASSAGES_V2: Massage[] = [
       { title: 'Lissage des cheveux', seconds: 90, technique: 'effleurage', hands: 'Paumes', pressure: 1, text: 'Lissez les cheveux du front vers la nuque, de plus en plus lentement, puis retirez les mains.', ...G.teteLissage },
     ],
   },
-  {
-    id: 'bebe-eveil',
-    name: 'Éveil du matin',
-    short: 'Dix minutes de caresses toniques pour bien commencer la journée.',
-    category: 'bebe',
-    audience: ['bebe'],
-    figure: 'baby',
-    bodyZones: ['b-torse', 'b-bras', 'b-jambes', 'b-pieds'],
-    level: 'Débutant',
-    position: 'Bébé allongé sur le dos, sur une serviette, face à vous. Vous êtes assis ou à genoux.',
-    intro:
-      'Un massage court pour le réveil ou après le bain du matin : les gestes remontent vers le cœur et le rythme est un peu plus vif que le soir.',
-    benefits: ['Moment d’échange au réveil', 'Éveille la conscience du corps', 'Court : s’adapte à son humeur'],
-    material: ['Huile végétale neutre (tournesol, amande douce)', 'Une serviette'],
-    prep: ['Pièce chaude, sans courant d’air.', 'Attendez au moins une demi-heure après la tétée ou le biberon.'],
-    cautions: ['Arrêtez s’il pleure, se tortille ou détourne le regard.', 'Pas avant l’âge d’un mois, ni sur une peau irritée.'],
-    steps: [
-      { title: 'Bonjour', seconds: 30, technique: 'contact', hands: 'Paumes', pressure: 1, text: 'Paumes posées sur son torse, regardez-le et dites-lui que vous allez le masser.', ...G.bebeContact },
-      { title: 'Torse en livre', seconds: 90, technique: 'effleurage', hands: 'Paumes', pressure: 1, text: 'Mains à plat au centre du torse, glissez vers l’extérieur comme pour ouvrir un livre.', ...G.bebeLivre },
-      { title: 'Bras vers les épaules', seconds: 90, technique: 'effleurage', hands: 'Mains en anneau', pressure: 1, text: 'Main en anneau autour du poignet, remontez jusqu’à l’épaule, puis changez de main.', ...G.bebeBrasTraite },
-      { title: 'Petites mains', seconds: 60, technique: 'friction', hands: 'Pouces', pressure: 1, text: 'Ouvrez doucement sa main et faites de petits cercles dans la paume.', ...G.bebeMains },
-      { title: 'Jambes vers le ventre', seconds: 120, technique: 'effleurage', hands: 'Mains en anneau', pressure: 1, text: 'Remontez de la cheville vers la hanche, une main après l’autre, sur chaque jambe.', ...G.bebeJambesRemontee },
-      { title: 'Plantes des pieds', seconds: 90, technique: 'friction', hands: 'Pouces', pressure: 1, text: 'Pouces sur la plante, petits cercles du talon vers les orteils.', ...G.bebePlantes },
-      { title: 'Orteils', seconds: 60, technique: 'pression', hands: 'Pouce et index', pressure: 1, text: 'Pressez chaque orteil très délicatement, comme pour compter.', ...G.bebeOrteils },
-      { title: 'Grande caresse', seconds: 60, technique: 'effleurage', hands: 'Paumes', pressure: 1, text: 'Une caresse des épaules jusqu’aux pieds, deux ou trois fois, puis habillez-le.', ...G.bebeCaresse },
-    ],
-  },
 
   // ------------------------------------------------------------------ Intermédiaire
-  {
-    id: 'shantala',
-    name: 'Shantala',
-    short: 'Le massage traditionnel indien des bébés, de la tête aux pieds.',
-    category: 'bebe',
-    audience: ['bebe'],
-    figure: 'baby',
-    bodyZones: ['b-torse', 'b-bras', 'b-ventre', 'b-jambes', 'b-pieds', 'b-visage'],
-    level: 'Intermédiaire',
-    position: 'Assis par terre, jambes allongées, bébé couché sur le dos sur vos jambes, pieds vers votre ventre. Ou sur une serviette face à vous.',
-    intro:
-      'Pratiqué en Inde par les mères, le shantala a été popularisé en Occident par l’obstétricien Frédérick Leboyer, qui l’a nommé d’après une mère observée à Calcutta. La séquence suit un ordre précis : torse, bras, ventre, jambes, puis visage.',
-    origin: 'Inde, popularisé en Europe en 1976',
-    benefits: ['Moment de lien long et complet', 'Détend avant la sieste ou le bain', 'Séquence fixe, facile à mémoriser avec la pratique'],
-    material: ['Huile végétale neutre tiédie', 'Une serviette', 'Une pièce à 25 °C environ'],
-    prep: ['Choisissez un moment où il est éveillé et calme.', 'Attendez au moins une demi-heure après le repas.', 'La séquence traditionnelle comprend le dos, bébé sur le ventre : faites-la seulement s’il tient sa tête.'],
-    cautions: ['Arrêtez au premier signe d’inconfort : vous reprendrez un autre jour.', 'Pas avant l’âge d’un mois ; demandez l’avis du pédiatre en cas de problème de hanche ou de peau.'],
-    steps: [
-      { title: 'Huile et regard', seconds: 60, technique: 'contact', hands: 'Paumes', pressure: 1, text: 'Huile tiédie dans les mains, posez-les sur son torse et cherchez son regard.', ...G.bebeContact },
-      { title: 'Torse : livre ouvert', seconds: 120, technique: 'effleurage', hands: 'Paumes', pressure: 1, text: 'Du centre du torse, glissez les deux mains vers les côtés, puis revenez au centre.', ...G.bebeLivre },
-      { title: 'Torse : diagonales', seconds: 120, technique: 'effleurage', hands: 'Paumes', pressure: 1, text: 'Une main part du flanc et monte vers l’épaule opposée, puis l’autre main, en alternance comme une croix.', ...G.bebeTorseCroise },
-      { title: 'Bras : traite indienne', seconds: 120, technique: 'effleurage', hands: 'Mains en anneau', pressure: 1, text: 'Tenez sa main. L’autre main en anneau glisse de l’épaule au poignet, puis les mains se relaient.', ...G.bebeBrasTraite },
-      { title: 'Bras : essorage', seconds: 90, technique: 'petrissage', hands: 'Mains en anneau', pressure: 1, text: 'Les deux mains en anneau tournent doucement en sens contraire en descendant le long du bras, sans tordre la peau.', ...G.bebeBrasEssorage },
-      { title: 'Paumes et doigts', seconds: 90, technique: 'friction', hands: 'Pouces', pressure: 1, text: 'Ouvrez la main, frictionnez la paume avec les pouces, puis déroulez chaque doigt.', ...G.bebeMains },
-      { title: 'Ventre : vagues', seconds: 120, technique: 'effleurage', hands: 'Tranche des mains', pressure: 1, text: 'Les mains l’une après l’autre glissent du bas des côtes vers le bas du ventre, comme des vagues sur le sable.', ...G.bebeVentreVagues },
-      { title: 'Jambes : traite indienne', seconds: 120, technique: 'effleurage', hands: 'Mains en anneau', pressure: 1, text: 'Même geste qu’aux bras : de la hanche vers la cheville, les mains se relaient.', ...G.bebeJambesTraite },
-      { title: 'Jambes : essorage', seconds: 90, technique: 'petrissage', hands: 'Mains en anneau', pressure: 1, text: 'Les mains tournent doucement en sens contraire en descendant vers la cheville.', ...G.bebeJambesEssorage },
-      { title: 'Plantes et orteils', seconds: 90, technique: 'friction', hands: 'Pouces', pressure: 1, text: 'Pouces sur la plante, du talon vers les orteils, puis chaque orteil entre pouce et index.', ...G.bebePlantes },
-      { title: 'Visage', seconds: 90, technique: 'effleurage', hands: 'Bout des doigts', pressure: 1, text: 'Du centre du front vers les tempes, puis de chaque côté du nez vers les joues, très légèrement.', ...G.bebeNez },
-      { title: 'Bras croisés', seconds: 60, technique: 'mobilisation', hands: 'Mains autour des poignets', pressure: 1, text: 'Tenez ses poignets, croisez doucement ses bras sur la poitrine puis ouvrez-les, trois fois.', ...G.bebeBrasCroises },
-      { title: 'Jambes croisées', seconds: 60, technique: 'mobilisation', hands: 'Mains autour des chevilles', pressure: 1, text: 'Tenez ses chevilles, croisez ses jambes sur le ventre puis dépliez-les, sans forcer.', ...G.bebeJambesCroisees },
-    ],
-  },
   {
     id: 'amma-assis',
     name: 'Amma assis',

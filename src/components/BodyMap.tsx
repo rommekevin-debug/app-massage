@@ -13,16 +13,9 @@ const SIDE: Record<BodyZoneId, 'l' | 'r'> = {
   bras: 'l',
   jambes: 'r',
   pieds: 'l',
-  'b-visage': 'r',
-  'b-torse': 'l',
-  'b-ventre': 'r',
-  'b-bras': 'r',
-  'b-jambes': 'l',
-  'b-pieds': 'r',
 };
 
 const ADULT: BodyZoneId[] = ['tete', 'nuque', 'epaules', 'dos', 'lombaires', 'bras', 'jambes', 'pieds'];
-const BABY: BodyZoneId[] = ['b-visage', 'b-torse', 'b-ventre', 'b-bras', 'b-jambes', 'b-pieds'];
 
 interface Props {
   audience: Audience;
@@ -31,14 +24,12 @@ interface Props {
   onSelect: (z: BodyZoneId) => void;
 }
 
-/** Carte du corps : la silhouette de dos (ou le bébé), avec des zones à toucher et leurs étiquettes. */
+/** Carte du corps : la silhouette de dos, avec des zones à toucher et leurs étiquettes. */
 export function BodyMap({ audience, selected, counts, onSelect }: Props) {
-  const baby = audience === 'bebe';
-  const ids = baby ? BABY : ADULT;
-  const h = baby ? 300 : 400;
-  const gender = audience === 'lui' ? 'lui' : 'elle';
-  const warp = warpFor(baby ? 'baby' : 'back', gender);
-  const zones = BODY_ZONES.filter((z) => ids.includes(z.id)).map((z) => {
+  const h = 400;
+  const gender = audience;
+  const warp = warpFor('back', gender);
+  const zones = BODY_ZONES.filter((z) => ADULT.includes(z.id)).map((z) => {
     const [x, y] = warp(z.x, z.y);
     return { ...z, x, y, ly: y };
   });
@@ -53,7 +44,7 @@ export function BodyMap({ audience, selected, counts, onSelect }: Props) {
     <svg viewBox={`-96 -6 392 ${h + 12}`} role="group" aria-label="Carte du corps : touchez une zone">
       {/* La clé force le remontage : la silhouette apparaît en fondu quand on change de public. */}
       <g key={audience} style={{ animation: 'fade .5s both' }}>
-        <Figure kind={baby ? 'baby' : 'back'} gender={gender} />
+        <Figure kind="back" gender={gender} />
       </g>
       {zones.map((z) => {
         const side = SIDE[z.id];

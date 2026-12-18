@@ -119,13 +119,11 @@ const UPM: Record<FigureKind, Record<Gender, number>> = {
   back: { elle: 239, lui: 220.8 },
   face: { elle: 539.2, lui: 516.4 },
   soles: { elle: 994.8, lui: 800.6 },
-  baby: { elle: 467, lui: 467 },
 };
 const REDUCE: Record<FigureKind, number> = {
   back: 1,
   face: 0.5,
   soles: 0.45,
-  baby: 0.55,
 };
 export const handScale = (kind: FigureKind, gender: Gender) => (UPM[kind][gender] / 650) * REDUCE[kind];
 
@@ -134,12 +132,10 @@ const clamp1 = (v: number) => Math.max(-1, Math.min(1, v));
 /**
  * Orientation de repos des doigts en un point, en degrés (0 : vers le haut de l'image).
  * Visage : on masse depuis la tête, les mains enveloppent les côtés pour ne pas cacher les traits.
- * Visage du bébé : les mains viennent des épaules, doigts vers le front.
  */
-export function baseAngle(kind: FigureKind, x: number, y: number) {
+export function baseAngle(kind: FigureKind, x: number) {
   const side = clamp1((100 - x) / 12);
   if (kind === 'face') return 180 - 55 * side;
-  if (kind === 'baby' && y < 75) return 40 * side;
   return 0;
 }
 

@@ -120,7 +120,6 @@ const PAIRS: Record<FigureKind, Record<Gender, Pair[]>> = {
     ],
   },
   soles: { elle: [], lui: [] },
-  baby: { elle: [], lui: [] },
 };
 
 // Plantes : images recadrées pour que le pied aille des orteils (y = 18) au talon (y = 226).
@@ -143,31 +142,6 @@ const SOLES: Pair[] = [
 ];
 PAIRS.soles = { elle: SOLES, lui: SOLES };
 
-const BABY: Pair[] = [
-  [100, 24, 100, 10],
-  [100, 64, 100, 40],
-  [86, 68, 88, 45],
-  [100, 86, 100, 58],
-  [100, 104, 100, 68],
-  [60, 64, 78, 42],
-  [100, 130, 100, 100],
-  [100, 160, 100, 130],
-  [100, 172, 100, 143],
-  [100, 190, 100, 160],
-  [100, 222, 100, 182],
-  [61, 130, 72, 105],
-  [60, 166, 71, 135],
-  [74, 112, 72.7, 89],
-  [56, 140, 42.4, 116],
-  [44, 166, 18, 136],
-  [88, 205, 84, 180],
-  [76, 222, 78, 203],
-  [67, 240, 73, 227],
-  [68, 266, 63, 272],
-  [66, 274, 62, 284],
-];
-PAIRS.baby = { elle: BABY, lui: BABY };
-
 const expand = (ps: Pair[]) => ps.flatMap((p) => (Math.abs(p[0] - 100) < 0.01 ? [p] : [p, [200 - p[0], p[1], 200 - p[2], p[3]] as Pair]));
 const TABLE = Object.fromEntries(
   Object.entries(PAIRS).map(([k, g]) => [k, { elle: expand(g.elle), lui: expand(g.lui) }]),
@@ -182,7 +156,7 @@ export function warpFor(kind: FigureKind, gender: Gender): Warp {
   const key = `${kind}-${gender}`;
   let w = cache.get(key);
   if (w) return w;
-  const ps = TABLE[kind][kind === 'baby' ? 'elle' : gender];
+  const ps = TABLE[kind][gender];
   w = (x, y) => {
     let sw = 0;
     let dx = 0;
