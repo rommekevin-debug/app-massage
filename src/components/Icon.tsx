@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { CategoryId } from '../data/types';
 
 /** Jeu d'icônes au trait, 24 × 24, dessiné pour l'application. */
@@ -83,24 +84,30 @@ export const CATEGORY_ICON: Record<CategoryId, IconName> = {
   bebe: 'baby',
 };
 
-/** Logo : un « P. » penché, dont le point est le point de contact de la main (comme sur la carte du corps). */
-const LOGO_P =
-  'M27.65 37.18V31.57H34.64Q35.99 31.57 37.07 31.02Q38.16 30.47 38.8 29.41Q39.45 28.36 39.45 26.85Q39.45 25.35 38.8 24.29Q38.16 23.23 37.07 22.68Q35.99 22.14 34.64 22.14H27.65V16.52H35.67Q38.78 16.52 41.26 17.78Q43.75 19.03 45.2 21.34Q46.65 23.65 46.65 26.85Q46.65 30.02 45.2 32.35Q43.75 34.67 41.26 35.92Q38.78 37.18 35.67 37.18ZM22.11 49V16.52H29.35V49Z';
-
+/**
+ * Logo : un « P. » penché sur fond crème. La boucle du P reste ouverte, comme une main qui glisse puis se lève ;
+ * le point doré est le point de contact. Mêmes couleurs dans les deux thèmes, comme l'icône de l'appli.
+ */
 export function Logo({ size = 34 }: { size?: number }) {
+  const id = useId().replace(/:/g, '');
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <defs>
-        <radialGradient id="logo-g" cx=".35" cy=".25" r=".9">
-          <stop offset="0" style={{ stopColor: 'var(--accent2)' }} />
-          <stop offset=".6" style={{ stopColor: 'var(--accent)' }} />
-          <stop offset="1" style={{ stopColor: 'var(--deep)' }} />
+        <linearGradient id={`${id}t`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FBF1E8" />
+          <stop offset="1" stopColor="#EFD9C8" />
+        </linearGradient>
+        <radialGradient id={`${id}d`} cx=".35" cy=".3" r=".75">
+          <stop offset="0" stopColor="#F2BE78" />
+          <stop offset="1" stopColor="#D08A3C" />
         </radialGradient>
       </defs>
-      <rect width="64" height="64" rx="20" fill="url(#logo-g)" />
-      <g transform="rotate(-14 32 32) translate(-3.5 0)">
-        <path d={LOGO_P} fill="var(--on)" />
-        <circle cx="45" cy="45.6" r="4.6" fill="var(--logo-dot)" />
+      <rect width="64" height="64" rx="18" fill={`url(#${id}t)`} />
+      <rect x=".75" y=".75" width="62.5" height="62.5" rx="17.3" fill="none" stroke="#9C4A2E" strokeOpacity=".16" strokeWidth="1.5" />
+      <g transform="rotate(-14 32 32) translate(-3.5 0)" fill="#9C4A2E">
+        <rect x="22.1" y="16.5" width="7.3" height="32.5" rx="3.65" />
+        <path d="M25.7 20.1H35.2a8.5 8.5 0 0 1 0 17h-.4" fill="none" stroke="#9C4A2E" strokeWidth="7.2" strokeLinecap="round" />
+        <circle cx="45" cy="45.6" r="4.6" fill={`url(#${id}d)`} />
       </g>
     </svg>
   );
