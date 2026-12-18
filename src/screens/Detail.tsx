@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Icon } from '../components/Icon';
 import { Preview } from '../components/Preview';
+import { StepPreview } from '../components/StepPreview';
 import { Bullets, Pressure } from '../components/ui';
 import { PRESSURE_LABEL, TECHNIQUES, categoryLabel } from '../data/catalog';
 import { durationLabel, totalSeconds } from '../data/massages';
@@ -29,7 +30,13 @@ export function Detail({ m }: { m: Massage }) {
   const techniques = [...new Set(m.steps.map((s) => s.technique))] as TechniqueId[];
   const maxPressure = Math.max(...m.steps.map((s) => s.pressure)) as 1 | 2 | 3;
 
+  // Aperçu animé ouvert : une étape du déroulé (son numéro) ou un geste (sa technique).
+  const [open, setOpen] = useState<{ step: number } | { tech: TechniqueId } | null>(null);
+  const close = () => setOpen(null);
+  const example = (id: TechniqueId) => m.steps.find((s) => s.technique === id)!;
+
   return (
+    <>
     <main className="screen no-tabs narrow">
       <div className="stack" style={{ gap: 18 }}>
         <div className="hero">
@@ -111,12 +118,17 @@ export function Detail({ m }: { m: Massage }) {
 
         <Section title="Les gestes">
           {techniques.map((id) => (
-            <div key={id} className="gesture">
-              <strong>{TECHNIQUES[id].label}</strong>
-              <p className="muted small" style={{ marginTop: 3 }}>
-                {TECHNIQUES[id].definition}
-              </p>
-            </div>
+            <button key={id} type="button" className="gesture" onClick={() => setOpen({ tech: id })} aria-label={`Voir le geste : ${TECHNIQUES[id].label}`}>
+              <span>
+                <strong>{TECHNIQUES[id].label}</strong>
+                <span className="muted small" style={{ display: 'block', marginTop: 3 }}>
+                  {TECHNIQUES[id].definition}
+                </span>
+              </span>
+              <span className="peek" aria-hidden="true">
+                <Icon name="play" size={14} />
+              </span>
+            </button>
           ))}
           <p className="small faint" style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
             Pression maximale : <Pressure level={maxPressure} /> {PRESSURE_LABEL[maxPressure]}
@@ -129,6 +141,7 @@ export function Detail({ m }: { m: Massage }) {
             <ol className="steps-list">
               {m.steps.map((s, i) => (
                 <li key={s.title}>
+                  <button type="button" className="step-row" onClick={() => setOpen({ step: i })} aria-label={`Voir l’étape ${i + 1} : ${s.title}`}>
                   <span className="step-num">{i + 1}</span>
                   <span>
                     <span style={{ display: 'block', fontWeight: 600 }}>{s.title}</span>
@@ -140,6 +153,7 @@ export function Detail({ m }: { m: Massage }) {
                   <span className="small faint" style={{ fontVariantNumeric: 'tabular-nums' }}>
                     {clock(s.seconds)}
                   </span>
+                  </button>
                 </li>
               ))}
             </ol>
@@ -154,5 +168,28 @@ export function Detail({ m }: { m: Massage }) {
         </div>
       </div>
     </main>
+    {open && 'step' in open && (
+      <StepPreview
+        step={m.steps[open.step]}
+        figure={m.steps[open.step].figure ?? m.figure}
+        eyebrow={`Étape ${open.step + 1} sur ${m.steps.length}`}
+        title={m.steps[open.step].title}
+        onClose={close}
+        onPrev={open.step > 0 ? () => setOpen({ step: open.step - 1 }) : undefined}
+        onNext={open.step < m.steps.length - 1 ? () => setOpen({ step: open.step + 1 }) : undefined}
+      />
+    )}
+    {open && 'tech' in open && (
+      <StepPreview
+        step={example(open.tech)}
+        figure={example(open.tech).figure ?? m.figure}
+        eyebrow="Le geste"
+        title={TECHNIQUES[open.tech].label}
+        text={TECHNIQUES[open.tech].definition}
+        note={`Dans ce massage : « ${example(open.tech).title} ».`}
+        onClose={close}
+      />
+    )}
+    </>
   );
 }

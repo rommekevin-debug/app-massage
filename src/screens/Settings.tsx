@@ -60,7 +60,7 @@ export function Settings() {
 
         <h2 className="section-title">À savoir</h2>
         <div className="card list">
-          <Row icon="shield" title="Sécurité et sources" sub="Contre-indications, références" onClick={() => navigate('/securite')} />
+          <Row icon="shield" title="Sécurité" sub="Contre-indications, précautions" onClick={() => navigate('/securite')} />
           <Row icon="replay" title="Revoir la présentation" onClick={() => setPrefs({ onboarded: false })} />
         </div>
 

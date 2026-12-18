@@ -1,6 +1,6 @@
 import { Icon } from '../components/Icon';
 import { Bullets } from '../components/ui';
-import { GENERAL_CAUTIONS, LEGAL_NOTICE, SOURCES } from '../data/catalog';
+import { GENERAL_CAUTIONS, LEGAL_NOTICE } from '../data/catalog';
 import { goBack } from '../lib/router';
 
 export function Safety() {
@@ -31,28 +31,6 @@ export function Safety() {
           </section>
         ))}
 
-        <section className="stack" style={{ gap: 12 }}>
-          <h2 className="section-title">Sources</h2>
-          <div className="card list">
-            {SOURCES.map((s) =>
-              s.url ? (
-                <a key={s.label} className="list-row" href={s.url} target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>
-                  <span className="ico">
-                    <Icon name="link" size={18} />
-                  </span>
-                  <span className="grow small">{s.label}</span>
-                </a>
-              ) : (
-                <div key={s.label} className="list-row">
-                  <span className="ico">
-                    <Icon name="book" size={18} />
-                  </span>
-                  <span className="grow small">{s.label}</span>
-                </div>
-              ),
-            )}
-          </div>
-        </section>
       </div>
     </main>
   );

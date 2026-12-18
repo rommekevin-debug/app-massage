@@ -927,12 +927,25 @@ a {
   list-style: none;
 }
 
-.steps-list li {
+.steps-list .step-row {
   display: grid;
   grid-template-columns: 34px 1fr auto;
   gap: 12px;
   align-items: center;
+  width: 100%;
   padding: 11px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  transition: transform 0.2s var(--ease), opacity 0.2s;
+}
+
+.steps-list .step-row:active,
+.gesture:active {
+  transform: scale(0.98);
+  opacity: 0.75;
 }
 
 .steps-list li + li {
@@ -953,8 +966,33 @@ a {
 
 .gesture {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 4px 12px;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  transition: transform 0.2s var(--ease), opacity 0.2s;
+}
+
+/* Petit bouton « lecture » : on peut toucher le geste pour le voir animé. */
+.peek {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--soft);
+}
+
+.preview-stage {
+  flex: none;
+  height: min(42vh, 330px);
 }
 
 .gesture + .gesture {
@@ -2123,4 +2161,16 @@ a {
   font-weight: 700;
   color: var(--accent);
   background: var(--soft);
+}
+
+.compo-steps li + li {
+  border-top: 1px solid var(--line);
+}
+
+.compo-steps .list-row {
+  transition: opacity 0.2s;
+}
+
+.compo-steps .list-row:active {
+  opacity: 0.7;
 }

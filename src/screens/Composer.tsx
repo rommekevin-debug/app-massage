@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
+import { StepPreview } from '../components/StepPreview';
 import { Pressure } from '../components/ui';
 import { BODY_ZONES, PRESSURE_LABEL, TECHNIQUES, zoneLabel } from '../data/catalog';
 import { DURATIONS, INTENSITIES, compose, durationAllowed, type ComposeParams, type Composition, type Intensity } from '../data/composer';
@@ -57,6 +58,7 @@ export function Composer() {
   // État : réglages en cours, réflexion animée, ou protocole affiché.
   const [phase, setPhase] = useState<'form' | 'thinking' | 'result'>(() => (saved && compose(saved) ? 'result' : 'form'));
   const [shown, setShown] = useState(0);
+  const [peek, setPeek] = useState<number | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
   const allowed = DURATIONS.filter((d) => form.zones.length > 0 && durationAllowed(d, form.zones, form.intensity));
@@ -107,6 +109,7 @@ export function Composer() {
   const canRun = form.zones.length > 0 && durationAllowed(form.minutes, form.zones, form.intensity);
 
   return (
+    <>
     <main className="screen narrow composer">
       <div className="stack">
         <header>
@@ -254,7 +257,8 @@ export function Composer() {
 
               <ol className="card list compo-steps" style={{ animation: 'rise .55s var(--ease) both' }}>
                 {result.massage.steps.map((s, i) => (
-                  <li key={s.title} className="list-row">
+                  <li key={s.title}>
+                    <button type="button" className="list-row" onClick={() => setPeek(i)}>
                     <span className="num">{i + 1}</span>
                     <span className="grow">
                       <span style={{ display: 'block', fontWeight: 600 }}>{s.title}</span>
@@ -265,6 +269,7 @@ export function Composer() {
                     <span className="small faint" style={{ whiteSpace: 'nowrap' }}>
                       {durationLabel(s.seconds)}
                     </span>
+                    </button>
                   </li>
                 ))}
               </ol>
@@ -274,5 +279,17 @@ export function Composer() {
         </div>
       </div>
     </main>
+    {peek !== null && result && result.massage.steps[peek] && (
+      <StepPreview
+        step={result.massage.steps[peek]}
+        figure={result.massage.steps[peek].figure ?? result.massage.figure}
+        eyebrow={`Étape ${peek + 1} sur ${result.massage.steps.length}`}
+        title={result.massage.steps[peek].title}
+        onClose={() => setPeek(null)}
+        onPrev={peek > 0 ? () => setPeek(peek - 1) : undefined}
+        onNext={peek < result.massage.steps.length - 1 ? () => setPeek(peek + 1) : undefined}
+      />
+    )}
+    </>
   );
 }
