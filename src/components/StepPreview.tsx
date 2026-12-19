@@ -8,7 +8,7 @@ import { HandGlyph } from '../player/HandGlyph';
 import { Stage } from '../player/Stage';
 import { useLoopClock } from '../player/usePlayer';
 import { Icon } from './Icon';
-import { Pressure, Sheet } from './ui';
+import { Pressure, Sheet, SheetCloseButton } from './ui';
 
 /*
  * Aperçu d'un geste ou d'une étape, dans une feuille qui monte du bas : la scène animée en boucle,
@@ -52,9 +52,7 @@ export function StepPreview({ step, figure, eyebrow, title, text, note, onClose,
               {title}
             </h2>
           </div>
-          <button type="button" className="icon-btn" aria-label="Fermer" onClick={onClose}>
-            <Icon name="close" size={20} />
-          </button>
+          <SheetCloseButton onClose={onClose} />
         </div>
 
         <div className="stage preview-stage">

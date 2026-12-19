@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { BodyMap } from '../components/BodyMap';
 import { AppName, CATEGORY_ICON, Icon, Logo } from '../components/Icon';
 import { MassageCard } from '../components/MassageCard';
-import { Segmented, Sheet } from '../components/ui';
+import { Segmented, Sheet, SheetCloseButton } from '../components/ui';
 import { AUDIENCES, CATEGORIES, zoneLabel } from '../data/catalog';
 import { MASSAGES } from '../data/massages';
 import type { BodyZoneId } from '../data/types';
@@ -88,9 +88,7 @@ export function Home() {
                 <p className="eyebrow">Zone</p>
                 <h2 className="title-lg">{zoneLabel(zone)}</h2>
               </div>
-              <button type="button" className="icon-btn" aria-label="Fermer" onClick={() => setZone(null)}>
-                <Icon name="close" size={20} />
-              </button>
+              <SheetCloseButton onClose={() => setZone(null)} />
             </div>
             {inZone.length ? (
               <div className="card-grid">
