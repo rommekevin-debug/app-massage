@@ -73,7 +73,7 @@ export function Stage({ kind, gender, cam: rawCam, zones: rawZones, strokes: raw
   const [bw, bh] = VIEWBOX[kind];
   const body = { href: silhouetteSrc(kind, gender), w: bw, h: bh };
   const bodyMask = `${shadowId}-body`;
-  const hand: HandCtx = { scale: handScale(kind, gender), base: (x, y) => baseAngle(kind, x, y), shadowId, contact, body };
+  const hand: HandCtx = { scale: handScale(kind, gender), base: (x, y) => baseAngle(kind, x, y), shadowId, contact, hands, body };
   const [ready, setReady] = useState(false);
   useLayoutEffect(() => {
     if (!size || ready) return;
@@ -262,6 +262,8 @@ interface HandCtx {
   base: (x: number, y: number) => number;
   shadowId: string;
   contact: Contact;
+  /** Consigne « mains » de l'étape : elle peut nommer les doigts qui travaillent. */
+  hands: string;
   body: { href: string; w: number; h: number };
 }
 
@@ -348,7 +350,7 @@ function StrokeTouch({ stroke: st, u, t, pose, hand, index, land }: TouchProps) 
       <Hand
         key={p.key}
         pose={p.pose ?? pose}
-        spots={spotsFor(contact, p.pose ?? pose)}
+        spots={spotsFor(contact, p.pose ?? pose, hand.hands)}
         x={p.x}
         y={p.y}
         angle={angle}

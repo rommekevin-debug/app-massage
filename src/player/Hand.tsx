@@ -91,31 +91,68 @@ export function poseFor(st: Stroke, contact: Contact): HandPose {
   }
 }
 
-/** Zones qui touchent la peau, dans le cadre de l'image (ellipses cx, cy, rx, ry). */
-type Spot = readonly [number, number, number, number];
-export function spotsFor(contact: Contact, pose: HandPose): readonly Spot[] {
+/**
+ * Repères des articulations sur chaque image (bout et base de chaque doigt), relevés au rendu 3D
+ * (tools/render, hands/marks.json). La base des doigts et le poignet sont les mêmes pour toutes les poses.
+ */
+type Pt = readonly [number, number];
+type Finger = 'Thumb' | 'Index' | 'Middle' | 'Ring' | 'Pinky';
+const BASES: Record<Finger, Pt> = { Thumb: [114.1, 128.6], Index: [115.2, 90.2], Middle: [100, 90.9], Ring: [88.9, 94], Pinky: [78.2, 99.4] };
+const TIPS: Record<Exclude<HandPose, 'forearm'>, Record<Finger, Pt>> = {
+  flat: { Thumb: [129.4, 87.8], Index: [110.1, 68], Middle: [99.2, 54.7], Ring: [88.5, 66.9], Pinky: [79.8, 85.2] },
+  thumb: { Thumb: [154.3, 116.3], Index: [131.4, 86.9], Middle: [126.6, 79.8], Ring: [114.3, 76.6], Pinky: [93.7, 86.8] },
+  tips: { Thumb: [123.4, 96.1], Index: [129.9, 84.6], Middle: [123.4, 77.4], Ring: [111.1, 75.6], Pinky: [91.4, 86.8] },
+  open: { Thumb: [150.7, 106], Index: [125.8, 65.6], Middle: [109.6, 55.7], Ring: [93.3, 59.4], Pinky: [78.1, 77.2] },
+  closed: { Thumb: [119.5, 91.5], Index: [131.3, 95.6], Middle: [129, 90.9], Ring: [118, 85.9], Pinky: [96.6, 92.1] },
+  fist: { Thumb: [111.1, 94.1], Index: [121, 112], Middle: [116.6, 114.8], Ring: [107.7, 110.1], Pinky: [91.4, 107.3] },
+};
+
+/** Zone qui touche la peau, dans le cadre de l'image : ellipse (centre, rayons) tournée de `rot` degrés. */
+export type Spot = readonly [cx: number, cy: number, rx: number, ry: number, rot: number];
+
+/** Pulpe d'un doigt : petite ellipse juste en retrait du bout, dans l'axe du doigt. */
+function pad(pose: Exclude<HandPose, 'forearm'>, f: Finger, size = 1): Spot {
+  const [tx, ty] = TIPS[pose][f];
+  const [bx, by] = BASES[f];
+  const len = Math.hypot(tx - bx, ty - by) || 1;
+  const ux = (tx - bx) / len;
+  const uy = (ty - by) / len;
+  const back = f === 'Thumb' ? 6 : 4.5;
+  return [tx - ux * back, ty - uy * back, (f === 'Thumb' ? 7 : 5.5) * size, (f === 'Thumb' ? 9.5 : 7.5) * size, (Math.atan2(uy, ux) * 180) / Math.PI + 90];
+}
+
+const PALM: Spot = [100, 115, 20, 22, 0];
+const FOUR: Finger[] = ['Index', 'Middle', 'Ring', 'Pinky'];
+
+/**
+ * Zones de la main qui touchent la peau, comme sur le pictogramme du lecteur : paume, pouce, pulpe des doigts,
+ * tranche, poing ou avant-bras. Elles sont calées sur l'image de la pose affichée.
+ */
+export function spotsFor(contact: Contact, pose: HandPose, hands = ''): readonly Spot[] {
   if (contact === 'pierre') return [];
-  // Pétrissage : la main entière saisit et relâche, quelle que soit la partie annoncée.
-  if (pose === 'open') return [[104, 106, 29, 35]];
-  if (pose === 'closed') return [[102, 112, 24, 26]];
+  if (contact === 'avant-bras' || pose === 'forearm') return [[101, 172, 12, 24, 0]];
+  // Main qui saisit (pétrissage, pince de la nuque) : la paume et toute la pulpe des doigts.
+  if (pose === 'open' || pose === 'closed') return [[100, pose === 'open' ? 118 : 116, 19, 20, 0], ...(['Thumb', ...FOUR] as Finger[]).map((f) => pad(pose, f))];
   switch (contact) {
-    case 'avant-bras':
-      return [[101, 170, 13, 19]];
     case 'poing':
-      return [[100, 96, 22, 9]];
+      // Le plat des premières phalanges, poing souple.
+      return [[99, 104, 23, 9, -8]];
     case 'tranche':
-      return [[76, 118, 6, 32]];
+      return [[80, 118, 9, 31, 2]];
     case 'pouce':
-      return [[149, 116, 11, 11]];
+      return [pad(pose, 'Thumb', 1.35)];
     case 'pince':
-      return [
-        [149, 116, 11, 11],
-        [104, 82, 17, 7],
-      ];
-    case 'doigts':
-      return [[102, 80, 24, 8]];
+      return [pad(pose, 'Thumb', 1.25), pad(pose, 'Index', 1.15), pad(pose, 'Middle', 1.15)];
+    case 'doigts': {
+      // Les doigts nommés dans la consigne (« annulaires », « index et majeur »), sinon les quatre.
+      const h = hands.toLowerCase();
+      const named = FOUR.filter((f) => (f === 'Index' && h.includes('index')) || (f === 'Middle' && h.includes('majeur')) || (f === 'Ring' && h.includes('annulaire')));
+      return (named.length ? named : FOUR).map((f) => pad(pose, f, 1.15));
+    }
+    case 'main':
+      return [PALM, ...(['Thumb', ...FOUR] as Finger[]).map((f) => pad(pose, f))];
     default:
-      return [[100, 112, 22, 26]];
+      return [PALM];
   }
 }
 
@@ -192,8 +229,8 @@ export function Hand({ pose, x, y, angle, right, scale, lift = 0, press = 0, opa
   const off = scale * (5 + lift * 16);
   const t = (sx: number, sy: number) => `translate(${x + sx} ${y + sy}) rotate(${angle}) scale(${right ? -k : k} ${k}) translate(${-sp.at[0]} ${-sp.at[1]})`;
   const img = <image href={src(sp.img)} x={bx} y={by} width={bw} height={bh} preserveAspectRatio="none" />;
-  // La zone de contact, discrète, se renforce quand la main appuie et s'éteint quand elle se lève.
-  const glow = Math.max(0, Math.min(1, (0.42 + press * 0.4) * (1 - lift)));
+  // La zone de contact se voit toujours ; elle s'intensifie quand la main appuie et pâlit quand elle se lève.
+  const glow = Math.max(0, Math.min(1, (0.78 + press * 0.22) * (1 - lift * 0.5)));
   return (
     <g opacity={opacity} className="hand" mask={body ? `url(#${wrapId})` : undefined}>
       {body && (
@@ -217,8 +254,19 @@ export function Hand({ pose, x, y, angle, right, scale, lift = 0, press = 0, opa
               {img}
             </mask>
             <g mask={`url(#${maskId})`} opacity={glow}>
-              {spots.map(([cx, cy, rx, ry], i) => (
-                <ellipse key={i} cx={cx} cy={cy} rx={rx} ry={ry} fill={`url(#${shadowId}-spot)`} />
+              {spots.map(([cx, cy, rx, ry, rot], i) => (
+                <ellipse
+                  key={i}
+                  cx={cx}
+                  cy={cy}
+                  rx={rx}
+                  ry={ry}
+                  transform={rot ? `rotate(${rot} ${cx} ${cy})` : undefined}
+                  fill={`url(#${shadowId}-spot)`}
+                  stroke="var(--accent)"
+                  strokeWidth={2.2}
+                  strokeOpacity={0.9}
+                />
               ))}
             </g>
           </>
@@ -233,8 +281,8 @@ export function HandShadowDef({ id }: { id: string }) {
   return (
     <>
       <radialGradient id={`${id}-spot`}>
-        <stop offset="0" stopColor="var(--accent2)" stopOpacity=".85" />
-        <stop offset=".5" stopColor="var(--accent)" stopOpacity=".45" />
+        <stop offset="0" stopColor="var(--accent)" stopOpacity=".8" />
+        <stop offset=".6" stopColor="var(--accent)" stopOpacity=".68" />
         <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
       </radialGradient>
       <filter id={id} x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">

@@ -174,7 +174,7 @@ export const G = {
   sourcils: { cam: FACE_MID, zones: [{ x: 84, y: 84, r: 8, mirror: true }], strokes: [{ kind: 'press', x: 90, y: 84, mirror: true, cycle: 1.6, shape: 'tips' }, { kind: 'press', x: 80, y: 84, mirror: true, cycle: 1.6, shape: 'tips' }] },
   tourDesYeux: { cam: FACE_MID, strokes: [{ kind: 'glide', d: 'M90 104 C84 106 76 106 68 102', mirror: true, cycle: 3 }] },
   tempes: { cam: FACE_MID, zones: [{ x: 63, y: 90, r: 7, mirror: true }], strokes: [{ kind: 'circle', x: 63, y: 90, r: 4, mirror: true, cycle: 2.5 }] },
-  tempesPressions: { cam: FACE_MID, zones: [{ x: 60, y: 88, r: 8, mirror: true }], strokes: [{ kind: 'press', x: 60, y: 88, mirror: true, cycle: 3 }] },
+  tempesPressions: { cam: FACE_MID, zones: [{ x: 64, y: 90, r: 7, mirror: true }], strokes: [{ kind: 'press', x: 64, y: 90, mirror: true, cycle: 3 }] },
   pommettes: { cam: FACE_MID, strokes: [{ kind: 'glide', d: 'M92 114 C84 113 74 114 62 118', mirror: true, cycle: 3 }] },
   pommettesRemontee: { cam: FACE_MID, strokes: [{ kind: 'glide', d: 'M92 122 C82 114 70 102 60 90', mirror: true, cycle: 2 }] },
   pommettesPetrissage: { cam: FACE_MID, zones: [{ x: 76, y: 114, r: 9, mirror: true }], strokes: [{ kind: 'knead', x: 76, y: 114, r: 5, mirror: true, cycle: 1 }] },

@@ -7,7 +7,7 @@ import type { Contact } from './Hand';
 const ON = 'var(--accent)';
 const OFF = 'currentColor';
 
-export function HandGlyph({ contact, size = 20 }: { contact: Contact; size?: number }) {
+export function HandGlyph({ contact, hands = '', size = 20 }: { contact: Contact; hands?: string; size?: number }) {
   if (contact === 'poing') {
     return (
       <svg width={size} height={size * (28 / 24)} viewBox="0 0 24 28" aria-hidden="true">
@@ -23,6 +23,12 @@ export function HandGlyph({ contact, size = 20 }: { contact: Contact; size?: num
   const palm = is('paume', 'main') ? ON : OFF;
   const arm = is('avant-bras') ? ON : OFF;
   const o = (c: string) => (c === ON ? 1 : 0.4);
+  // Bouts de doigts colorés : ceux que la consigne nomme (« annulaires », « index et majeur »), sinon tous.
+  const h = hands.toLowerCase();
+  const named = ([['index', 8, 4.6], ['majeur', 11, 3.2], ['annulaire', 14, 3.6]] as const).filter(([w]) => contact === 'doigts' && h.includes(w));
+  const tips: (readonly [number, number])[] = named.length
+    ? named.map(([, x, y]) => [x, y] as const)
+    : [[8, 4.6], [11, 3.2], [14, 3.6], ...(contact === 'doigts' ? ([[16.9, 6.2]] as const) : [])];
   return (
     <svg width={size} height={size * (28 / 24)} viewBox="0 0 24 28" aria-hidden="true">
       <g strokeLinecap="round" strokeWidth="2.6" fill="none">
@@ -35,10 +41,9 @@ export function HandGlyph({ contact, size = 20 }: { contact: Contact; size?: num
       <rect x="8.6" y="20.5" width="6.8" height="7" rx="1.6" fill={arm} opacity={o(arm)} />
       {is('doigts', 'pince') && (
         <g fill={ON}>
-          <circle cx="8" cy="4.6" r="1.8" />
-          <circle cx="11" cy="3.2" r="1.8" />
-          <circle cx="14" cy="3.6" r="1.8" />
-          {contact === 'doigts' && <circle cx="16.9" cy="6.2" r="1.8" />}
+          {tips.map(([cx, cy]) => (
+            <circle key={cx} cx={cx} cy={cy} r="1.8" />
+          ))}
         </g>
       )}
       {is('tranche') && <path d="M18.7 11.6v8.2" stroke={ON} strokeWidth="2.8" strokeLinecap="round" />}

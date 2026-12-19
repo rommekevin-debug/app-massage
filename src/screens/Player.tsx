@@ -91,7 +91,7 @@ export function Player({ m, back = `/massage/${m.id}`, backLabel = 'Retour à la
             {PRESSURE_LABEL[ph.pressure]}
           </span>
           <span className="stage-chip" aria-label={`Avec : ${CONTACT_LABEL[contact].toLowerCase()}`}>
-            <HandGlyph contact={contact} />
+            <HandGlyph contact={contact} hands={ph.hands} />
             {CONTACT_LABEL[contact]}
           </span>
         </div>

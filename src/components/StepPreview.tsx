@@ -76,7 +76,7 @@ export function StepPreview({ step, figure, eyebrow, title, text, note, onClose,
               {PRESSURE_LABEL[ph.pressure]}
             </span>
             <span className="stage-chip">
-              <HandGlyph contact={contact} />
+              <HandGlyph contact={contact} hands={ph.hands} />
               {CONTACT_LABEL[contact]}
             </span>
           </div>
